@@ -6,5 +6,5 @@
 
 **Status:** ready-for-human
 
-- [ ] Unduh dari GitHub Releases tanpa login melalui README.
+- [x] Unduh dari GitHub Releases tanpa login melalui README.
 - [ ] Ulangi tes install dan demo dengan aset final.

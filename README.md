@@ -1,26 +1,40 @@
 # Pawpaw
 
-Pawpaw adalah kucing pixel art yang berasal dari foto kucing Hadi. Versi pertama ditargetkan untuk desktop Windows 64-bit (x64).
+A cozy pixel cat that lives on your desktop. Pawpaw is drawn from a photo of Hadi's cat, and the first release targets 64-bit Windows (x64).
 
-![Animasi Pawpaw duduk, berjalan, dan berkedip](docs/pawpaw-preview.gif)
+![Pawpaw on a Windows desktop: walking, reacting to a click, typing along on its tiny keyboard, and getting dizzy after a shake](docs/pawpaw-demo.gif)
 
-## Cara install di Windows
+## What Pawpaw does
 
+- **Idles and wanders.** Pawpaw sits, blinks, and now and then walks along your screen.
+- **Reacts to clicks.** Click Pawpaw for a little reaction.
+- **Moves where you want.** Drag Pawpaw anywhere on the screen.
+- **Types with you.** While you type in any app, Pawpaw types on its tiny keyboard, until 3 seconds after your last key.
+- **Gets dizzy.** Shake Pawpaw while dragging and it sees stars.
+- **Quits easily.** Hover over Pawpaw and click the × button.
 
-1. Buka [GitHub Releases](https://github.com/hadiindrawan/cozy-cat/releases).
-2. Buka rilis terbaru, lalu di bagian **Assets** pilih file yang berakhiran `-setup.exe` untuk Windows x64.
-3. Buka file yang sudah diunduh dan ikuti langkah di installer sampai selesai.
-4. Buka menu **Start**, cari **Pawpaw**, lalu jalankan. Pawpaw akan muncul di desktop.
+Pawpaw stays above your other windows in a small transparent window, 96 by 96 pixels.
 
-## Build dari source
+## Install on Windows
 
-Di PowerShell Windows x64, gunakan Node yang memenuhi versi Vite dalam lockfile, Rust stable MSVC, Microsoft C++ Build Tools dengan Windows SDK, dan WebView2. [Panduan setup Windows](docs/plan/init.md#build-on-hadis-pc)
+1. Open the [latest release](https://github.com/hadiindrawan/cozy-cat/releases/latest).
+2. Under **Assets**, download the file ending in `-setup.exe`.
+3. Run the downloaded file and follow the installer.
+4. Open the **Start** menu, search for **Pawpaw**, and run it. Pawpaw appears on your desktop.
 
-1. Jalankan `npm ci` dari folder repo.
-2. Jalankan `npm run tauri dev` untuk membuka Pawpaw saat development.
-3. Tutup sesi dev, lalu jalankan `npx tauri build --bundles nsis`. (Di Windows PowerShell 5.1, `npm run tauri build -- --bundles nsis` gagal karena PowerShell membuang `--`.)
-4. Cari installer di `src-tauri/target/release/bundle/nsis/`.
+The installer is not code-signed yet, so Windows SmartScreen may warn you. Select **More info**, then **Run anyway**.
 
-## Interaksi
+## Privacy
 
-Pawpaw bisa diam, jalan, bereaksi saat diklik, dipindah dengan drag, dan ikut mengetik di keyboard mininya selama kamu mengetik di app mana pun (sampai 3 detik setelah tombol terakhir). Pawpaw tidak memasang keyboard hook: ia hanya membaca waktu input terakhir dari Windows, jadi tombol apa yang ditekan tidak pernah dibaca. Scroll mouse juga bisa terhitung sebagai mengetik. Drag sambil dikocok bikin Pawpaw pusing. MVP menggunakan Tauri 2, React, TypeScript, dan Rust. Lihat [rencana pengembangan](docs/plan/init.md).
+Pawpaw does not install a keyboard hook and never reads which keys you press. It only asks Windows when the last input happened. Input without mouse movement or mouse buttons counts as typing, so scrolling the mouse wheel can also make Pawpaw type. Nothing leaves your computer.
+
+## Build from source
+
+On Windows x64, use PowerShell with a Node version that meets the Vite version in the lockfile, stable Rust for MSVC, Microsoft C++ Build Tools with a Windows SDK, and WebView2. See the [Windows setup notes](docs/plan/init.md#build-on-hadis-pc).
+
+1. Run `npm ci` in the repository folder.
+2. Run `npm run tauri dev` to open Pawpaw for development.
+3. Close the dev session, then run `npx tauri build --bundles nsis`. In Windows PowerShell 5.1, `npm run tauri build -- --bundles nsis` fails because PowerShell drops the `--`.
+4. Find the installer in `src-tauri/target/release/bundle/nsis/`.
+
+Pawpaw is built with Tauri 2, React, TypeScript, and Rust. See the [development plan](docs/plan/init.md) for what comes next.
