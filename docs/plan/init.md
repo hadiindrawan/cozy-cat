@@ -1,9 +1,30 @@
 # PAWPAW
 ## Product & Technical Execution Plan
-**Version:** 1.0  
-**Date:** December 2026  
-**Product type:** macOS Desktop Companion  
-**Working tagline:** A cozy pixel cat that lives on your Mac.
+- **Version:** 1.1
+- **Date:** December 2026
+- **First release:** Windows desktop companion (x64)
+- **Working tagline:** A cozy pixel cat that lives on your desktop.
+
+---
+
+## Windows v0.1
+
+Build and test on Windows x64 first with Tauri 2, React, TypeScript, and Rust. The macOS plan below captures the longer-term desktop companion design.
+
+1. Use Pawpaw’s photo and the [character design document](../../pawpaw-cdd.md) to make pixel-art frames for idle, walk, and a click reaction.
+2. Display Pawpaw in a frameless, transparent window with always-on-top behavior. Let the user move Pawpaw by dragging and trigger a distinct reaction by clicking.
+3. Build an x64 NSIS setup executable. Test a fresh install, launch from Start without a dev server, the three animation states, drag, and uninstall.
+4. Publish the tested installer in GitHub Releases and verify that a signed-out visitor can find it by following the [README](../../README.md).
+5. Capture the desktop demo, the photo-to-pixel transformation, one real build iteration, and the verified install flow for the talking-head video.
+
+### Build on Hadi's PC
+
+The 7 December check found Windows x64, Node 20.13.1, npm 10.8.2, and the Evergreen WebView2 runtime. Rust tools were absent from PATH and the usual user installation. The Visual Studio installer locator was absent. The checkout currently contains design documents, so build commands apply after scaffolding.
+
+- Install Microsoft C++ Build Tools with **Desktop development with C++** and a Windows SDK. Set up Rust stable for `x86_64-pc-windows-msvc`. Reopen PowerShell and confirm the host with `rustc -vV` and Cargo with `cargo -V`. [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/)
+- Scaffold the React and TypeScript frontend with the Tauri 2 CLI. For the Vite template, first select a supported Node LTS matching the template's engine range. The installed Node 20.13.1 is below Vite's documented minimum for Node 20. Commit the npm and Cargo lockfiles. [Vite compatibility](https://vite.dev/guide/)
+- With the app scaffold and its dependencies in place, run `npm run tauri dev` from Windows PowerShell. Fit the transparent window to the sprite. Verify a click triggers a reaction once and a drag moves the window without firing that reaction. Grant the main window `core:window:allow-start-dragging` if the frontend calls `startDragging()`. Provide a way to quit the frameless app. [Tauri window controls](https://v2.tauri.app/learn/window-customization/)
+- Build with `npx tauri build --bundles nsis` on the native x64 host (Windows PowerShell 5.1 drops the `--` in `npm run tauri build -- --bundles nsis`, so that form fails). Keep `"shadow": false` on the main window: on Windows 11 an undecorated window with a shadow gets a 1px border and rounded corners. Stop the dev server. On a clean Windows x64 user profile, install the resulting `-setup.exe`, launch it from Start, and check transparency over a light and a dark window. Check idle, walking, click, drag, and quit. Repeat the position check at a second display scale and confirm uninstall works. [Tauri Windows installers](https://v2.tauri.app/distribute/windows-installer/)
 
 ---
 

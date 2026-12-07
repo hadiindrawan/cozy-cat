@@ -1,1150 +1,996 @@
 # PAWPAW — CHARACTER DESIGN DOCUMENT (CDD)
 
-**Version:** 1.1  
+**Version:** 2.0  
 **Character:** Pawpaw  
-**Character Age:** Approximately 5 months  
+**Breed Identity:** Scotis BSH (user-provided breed designation)  
+**Age:** Approximately 5 months old  
 **Project:** Pawpaw Desktop Companion  
 **Platform:** macOS  
 **Technology:** Tauri 2 + React + TypeScript  
 **Art Style:** Cozy, expressive pixel art  
-**Status:** Primary Visual Specification
+**Status:** Primary Visual Source of Truth
 
 ---
 
-# 1. Character Overview
+# 1. CHARACTER OVERVIEW
 
 ## 1.1 Character Identity
 
-Pawpaw is a young domestic kitten, approximately 5 months old, translated into a cozy and expressive pixel-art desktop companion.
+Pawpaw is a young, approximately 5-month-old white kitten with distinctive folded ears, a round face, large warm brown eyes, a small pink nose, and a compact, plush body.
 
-The character must retain the recognizable physical characteristics of the real Pawpaw while reflecting its young age.
+Pawpaw is represented as a cozy, expressive pixel-art desktop companion that lives on the user's Mac.
 
-Pawpaw should look like a real kitten, not an adult cat scaled down and not an exaggerated cartoon mascot.
+The character should feel like a real kitten rather than a generic cartoon mascot.
 
-Its visual personality should communicate:
-- Youthfulness and innocence.
-- Curiosity and exploration.
-- Playfulness.
-- Gentle affection.
-- Occasional mischief.
-- Sleepiness and comfort.
-- A naturally expressive kitten personality.
+Its visual identity is based on the supplied photographic reference containing ten different poses and facial expressions.
 
-**Age is part of Pawpaw's visual identity.** The initial character model must represent Pawpaw at approximately 5 months old.
-
-## 1.2a Kitten-Specific Visual Characteristics
-
-The following are design tendencies to evaluate against the original photographs, not assumptions that override photographic evidence.
-
-- Head relatively large compared with the body.
-- Rounded cheeks and a youthful facial silhouette.
-- Large, expressive eyes.
-- Small, compact body.
-- Short-looking legs relative to the body.
-- Small, rounded paws.
-- Soft, youthful body proportions.
-- A curious and alert resting posture.
-
-Avoid making Pawpaw look like a fully grown adult cat.
-
-However, do not exaggerate these characteristics into an extreme chibi design. Pawpaw must remain recognizable as the real kitten.
-
-## 1.2b Core Visual Identity
-
-The most important visual characteristics are:
-
-1. Pure-looking white, plush fur.
-2. Rounded face with full cheeks.
-3. Large, round, widely spaced brown-olive eyes.
-4. Small pink nose.
-5. Small folded ears with pink inner ear details.
-6. Short, compact muzzle.
-7. Small, rounded paws.
-8. Soft, compact body proportions.
-
-These characteristics must remain recognizable across all animations.
-
-## 1.3 Character Design Philosophy
-
-**Real cat first, pixel-art character second.**
-
-The pixel-art treatment should simplify Pawpaw's appearance without changing its identity.
-
-Do not make Pawpaw:
-
-- An orange or cream-colored cat.
-- A generic pointy-eared cartoon cat.
-- An exaggerated chibi character with an enormous head.
-- A long-legged anthropomorphic cat.
-- A character with invented stripes or patches.
-
-Pawpaw's charm comes from its actual appearance.
-
----
-
-# 2. Visual Reference Analysis
-
-## 2.1 Reference Material
-
-The supplied image contains ten visual poses:
-
-1. Look Forward
-2. Sleepy Smile
-3. Head Tilt
-4. Lick Nose
-5. Wink
-6. Sit Pretty
-7. Sleeping / Lying Down
-8. Standing Upright
-9. Rolling Over
-10. Walking Toward Camera
-
-These views provide information about the face, ears, body proportions, paws, and some aspects of the tail.
-
-## 2.2 Head and Face
-
-**Observed characteristics:**
-
-- The head is rounded and relatively broad.
-- The cheeks are full and soft.
-- The forehead is smooth and white.
-- The muzzle is short.
-- The nose is small and pink.
-- The mouth is subtle and close to the nose.
-- The eyes are disproportionately large relative to the muzzle.
-- The eyes are positioned relatively far apart.
-- The whiskers are fine and light-colored.
-
-The face should not have a sharply angular jawline.
-
-The overall head silhouette should be a soft rounded shape, slightly wider around the cheeks.
-
-## 2.3 Eyes
-
-The eyes are one of Pawpaw's most important identifying characteristics.
-
-**Observed characteristics:**
-
-- Large and approximately circular.
-- Dark central pupils.
-- Brown to olive-brown iris coloration.
-- Darker outer eye definition.
-- Noticeable highlights.
-- Relatively wide spacing.
-
-The eye shape should remain rounded rather than almond-shaped.
-
-The pixel-art eyes should retain three visual components:
-
-1. Dark outer definition.
-2. Brown/olive iris.
-3. Nearly black pupil with a small highlight.
-
-At small resolutions, the eye highlights should be preserved because they make Pawpaw look alive.
-
-## 2.4 Ears
-
-**Observed characteristics:**
-
-- Small ears.
-- Folded or forward-bent appearance.
-- Rounded triangular silhouette.
-- Pink inner ear coloration.
-- Relatively low visual prominence compared with the head.
-
-The ears should not be represented as tall, sharp triangular cat ears.
-
-The folded appearance is important.
-
-The reference collage does show slight variation in the visible folds between panels. The production model should use two small, rounded, forward-folded ears as its standard configuration.
-
-## 2.5 Nose and Muzzle
-
-**Observed characteristics:**
-
-- Small pink nose.
-- Approximately triangular or inverted-heart silhouette.
-- Very short muzzle.
-- Soft white cheeks.
-- Subtle mouth beneath the nose.
-
-The nose should be one of the few saturated colors on the face.
-
-Avoid large cartoon mouths, prominent teeth, or oversized smiles.
-
-## 2.6 Fur
-
-**Observed characteristics:**
-
-- Predominantly white.
-- Soft, dense appearance.
-- Slightly fluffy texture.
-- No clearly visible stripes.
-- No clearly visible colored body patches.
-
-The coat looks plush rather than long and flowing.
-
-The pixel-art interpretation should use a compact silhouette with a few subtle fur irregularities.
-
-Do not add excessive individual fur pixels.
-
-## 2.7 Body
-
-The body appears compact, with a relatively short torso and rounded chest.
-
-The upright pose shows a narrow vertical body when Pawpaw balances on its hind legs.
-
-The sitting pose shows a more substantial chest and compact lower body.
-
-The walking pose suggests short-to-medium legs and rounded paws.
-
-The body should not look athletic, muscular, or elongated.
-
-## 2.8 Tail
-
-The tail is most clearly visible in the walking pose.
-
-It appears:
-
-- Fluffy.
-- Light-colored.
-- Relatively thick.
-- Curved upward.
-
-Its exact length and natural resting position cannot be established confidently from the collage.
-
-For production, use a moderately short-to-medium fluffy tail with a rounded silhouette. Keep it white without invented markings.
-
----
-
-# 3. Distinctive Physical Characteristics
-
-The following features form Pawpaw's visual identity.
-
-| Feature | Specification | Confidence |
-|---|---|---|
-| Fur | Predominantly white | High |
-| Head | Rounded, broad cheeks | High |
-| Eyes | Large, round, brown/olive | High |
-| Nose | Small pink nose | High |
-| Ears | Small, folded appearance | High |
-| Muzzle | Short and rounded | High |
-| Body | Compact and plush | Medium |
-| Legs | Short-to-medium appearance | Medium |
-| Tail | Fluffy, white, curved upward in walking pose | Medium |
-| Fur length | Short-to-medium plush appearance | Medium |
-
-## Identity Priority
-
-If a sprite has limited pixel space, preserve features in this order:
-
-1. White fur silhouette.
-2. Rounded head and cheeks.
-3. Large brown eyes.
-4. Small folded ears.
-5. Pink nose.
-6. Compact body.
-7. Fluffy tail.
-
-The face is more important than small body details.
-
----
-
-# 4. Color Palette with HEX Codes
-
-The palette below is a proposed pixel-art palette based on the visible reference.
-
-These HEX values are production recommendations, not laboratory measurements of the original fur.
-
-## 4.1 Primary Palette
-
-| Color | HEX | Purpose | Type |
-|---|---|---|---|
-| Pure Snow | #FFFDFC | Fur highlights | Highlight |
-| Pawpaw White | #F4F0ED | Main fur | Base |
-| Warm White | #E9E1DC | Fur shadows | Shadow |
-| Soft Gray | #D6CBC5 | Deep fur shadows | Shadow |
-| Nose Pink | #ED9BA5 | Nose and paw pads | Accent |
-| Ear Pink | #E8B1B5 | Inner ears | Accent |
-| Deep Pink | #C97882 | Nose definition and mouth | Shadow/Accent |
-| Iris Brown | #79664B | Main eye iris | Base |
-| Iris Light | #A58B65 | Iris highlights | Highlight |
-| Deep Charcoal | #302A28 | Pupils and darkest outlines | Outline |
-
-## 4.2 Color Usage
-
-### Fur
-
-Use Pawpaw White as the dominant color.
-
-Use Warm White for shadow regions underneath the chin, around the body, and between limbs.
-
-Use Pure Snow sparingly for small highlights.
-
-Soft Gray should be used only in small shadow areas.
-
-Avoid making the fur gray or beige.
-
-### Eyes
-
-Use Iris Brown as the main iris color.
-
-Use Iris Light for a small highlight or subtle iris variation.
-
-Use Deep Charcoal for pupils and dark eye definition.
-
-The pupils should remain visually prominent.
-
-### Nose and Ears
-
-Use Nose Pink for the nose.
-
-Use Ear Pink for the inner ears.
-
-Use Deep Pink sparingly for mouth definition and subtle nose shading.
-
-### Palette Restrictions
-
-- Do not introduce orange fur.
-- Do not introduce black body markings.
-- Do not introduce stripes.
-- Do not use large gradients.
-- Avoid excessive pink on the face.
-- Maintain the white-fur identity.
-
-**Recommended production palette: 10 colors maximum.**
-
-For extremely small sprites, reduce this to approximately 7–8 colors.
-
----
-
-# 5. Character Proportions
-
-## 5.1 General Proportions — Revised
-
-Use the reference photographs as the primary source for proportions.
-
-The following are flexible art-direction guidelines:
-
-- Head should be slightly oversized relative to the torso.
-- Body should remain compact and youthful.
-- Cheeks should retain their rounded appearance.
-- Legs should look proportionally short without becoming stubby cartoon legs.
-- Paws should remain small and rounded.
-- Eyes should be prominent and expressive.
-
-Do not force every pose into identical numerical proportions.
-
-The sitting pose, standing pose, walking pose, and sleeping pose may have different apparent proportions due to posture and perspective.
-
-## 5.2a Age Representation
-
-Pawpaw's initial character model represents a kitten at approximately 5 months old.
-
-Do not automatically introduce adult-cat proportions into the initial model.
-
-The design should preserve a youthful appearance through:
-- Facial proportions.
-- Head-to-body relationship.
-- Compact body silhouette.
-- Eye-to-face relationship.
-- Natural kitten posture.
-
-The initial product does not need a growth or aging mechanic.
-
-If Pawpaw's real appearance changes significantly as it grows, the character model can be updated in a future art revision while preserving its recognizable identity.
-
-## 5.2b Head
-
-- Rounded silhouette.
-- Broad cheek area.
-- Slightly flatter lower face.
+Pawpaw's charm comes from:
+- A round, youthful face.
 - Small folded ears.
-- Large, separated eyes.
-- Short muzzle.
+- Large, expressive amber-brown eyes.
+- A tiny pink nose.
+- Full cheeks.
+- Dense, soft-looking white fur.
+- A compact kitten body.
+- Natural feline body language.
 
-## 5.3 Body
+The character should communicate:
+- Innocence.
+- Curiosity.
+- Playfulness.
+- Sleepiness.
+- Affection.
+- Gentle mischief.
+- Comfort and companionship.
 
-- Compact torso.
-- Soft chest.
-- Rounded abdomen.
-- No exaggerated waist.
-- Short-to-medium limbs.
+Pawpaw should feel like a little kitten accompanying the user throughout their working day.
 
-## 5.4 Paws
+## 1.2 Core Design Philosophy
 
-Paws should be rounded and slightly oversized relative to the lower legs.
+**Real Pawpaw first. Pixel-art interpretation second.**
 
-Avoid sharp, angular feet.
+The objective is not to create a new cat inspired by Pawpaw.
 
-The paws should read clearly at small resolutions.
+The objective is to translate Pawpaw's actual appearance into a consistent pixel-art character.
 
-## 5.5 Tail
+All future artwork must preserve the recognizable physical identity shown in the supplied photographs.
 
-Use a fluffy tail with a slightly curved silhouette.
+## 1.3 Visual Identity Priorities
 
-The tail should be animated independently when practical.
+The following features have the highest importance:
 
-Its base should remain attached to the same position on the body in all animations.
+1. Predominantly white fur.
+2. Round face and full cheeks.
+3. Large, round, warm brown eyes.
+4. Small folded ears.
+5. Small pink nose.
+6. Short muzzle.
+7. Compact, youthful body proportions.
+8. Small rounded paws.
+9. White tail with a soft silhouette.
+
+The face and ears are the most important recognition features.
+
+If the character is displayed at a very small resolution, prioritize the face, eyes, ears, and nose over minor body details.
 
 ---
 
-# 6. Pixel-Art Style Guide
+# 2. REFERENCE MATERIAL ANALYSIS
 
-## 6.1 Recommended Art Style
+## 2.1 Primary Reference
 
-**Cozy modern pixel art with clean silhouettes and restrained shading.**
+The primary visual reference is the user-provided image:
 
-Visual references in terms of production principles:
+**Pawpaw Imoet — 10 Pose Collection**
 
-- Traditional 2D pixel-art sprites.
-- Soft cozy simulation games.
-- Small desktop companion characters.
-- Expressive pixel-art pets.
+It contains ten photographic poses:
 
-Do not copy another game's character design.
+1. Look Forward.
+2. Sleepy Smile.
+3. Head Tilt.
+4. Lick Nose.
+5. Wink.
+6. Duduk Manis.
+7. Tidur Tengkurap.
+8. Berdiri Lucu.
+9. Pose Mengguling.
+10. Jalan Mendekat.
 
-## 6.2 Master Artwork Resolution — Revised
+These images provide visual information about Pawpaw's facial structure, ears, eyes, body proportions, fur, and expressions.
 
-Recommended source artwork canvas:
+The photographs are the primary source of truth.
+
+Illustrative proportions and pixel-art recommendations in this document are production guidance, not measurements extracted from the photographs.
+
+## 2.2 Confidence Classification
+
+Use the following classifications when interpreting the references:
+
+- **High:** Clearly visible across multiple photographs.
+- **Medium:** Visible but affected by pose, angle, or lighting.
+- **Low:** Not sufficiently visible to establish a reliable characteristic.
+
+Never invent physical characteristics to fill missing information.
+
+---
+
+# 3. PHYSICAL CHARACTERISTICS
+
+## 3.1 Head and Face
+
+**Confidence: High**
+
+Pawpaw has a distinctly rounded face with a broad forehead and full cheeks.
+
+Characteristics:
+- Rounded head silhouette.
+- Full and prominent cheeks.
+- Soft forehead contour.
+- Short facial structure.
+- Small muzzle.
+- Small pink nose.
+- Relatively wide eye spacing.
+- Soft transitions between forehead, cheeks, and muzzle.
+
+The face should look youthful and rounded.
+
+Avoid:
+- Angular jawlines.
+- Long facial structures.
+- Narrow cheeks.
+- Pointed chin.
+- Long muzzle.
+- Overly exaggerated cartoon facial proportions.
+
+The head should remain recognizable even when rendered at 48–64 pixels in height.
+
+## 3.2 Eyes
+
+**Confidence: High**
+
+The eyes are one of Pawpaw's strongest identifying features.
+
+Observed characteristics:
+- Large and approximately circular.
+- Warm brown to amber-brown iris appearance.
+- Dark pupils.
+- Darker eye outline.
+- Visible eye highlights.
+- Relatively wide spacing.
+- Prominent appearance relative to the muzzle.
+
+### Eye Color
+
+Use a warm amber-brown direction rather than a green or strongly olive-brown interpretation.
+
+Proposed pixel-art colors:
+- Main iris: warm brown.
+- Iris variation: muted golden brown.
+- Pupil: deep charcoal.
+- Eye outline: dark warm brown.
+- Highlight: soft white.
+
+The exact color values should be calibrated against the original photographs under neutral lighting.
+
+### Eye Shape
+
+Maintain a rounded eye shape.
+
+Do not turn the eyes into:
+- Narrow almond-shaped eyes.
+- Oversized anime eyes.
+- Completely black circular eyes.
+- Strongly stylized glossy spheres.
+
+The eye should remain expressive but feline.
+
+## 3.3 Ears
+
+**Confidence: High**
+
+The folded ears are a defining feature of Pawpaw.
+
+Observed characteristics:
+- Small ears.
+- Forward-folded appearance.
+- Rounded outer silhouette.
+- Pink inner-ear details.
+- Low visual prominence compared with the head.
+
+### Mandatory Ear Design
+
+Both ears should maintain the recognizable folded-ear structure.
+
+The silhouette should look like small ears folding forward and downward, not conventional upright triangular cat ears.
+
+The pixel-art representation must preserve:
+- Folded outer contour.
+- Rounded ear tips.
+- Small visible pink inner-ear region.
+- Consistent attachment to the head.
+
+### Animation Restrictions
+
+Ear movement must respect the existing folded structure.
+
+Allow:
+- Small ear adjustments.
+- Slight changes in fold angle.
+- Subtle reactions to surprise or curiosity.
+
+Do not transform the ears into tall, pointed, upright ears during expressions.
+
+## 3.4 Nose and Muzzle
+
+**Confidence: High**
+
+Pawpaw has a small pink nose positioned centrally between the eyes and mouth.
+
+Characteristics:
+- Small triangular or inverted-heart appearance.
+- Soft pink coloration.
+- Short muzzle.
+- Subtle mouth line.
+- Rounded cheek transitions.
+
+The nose should remain small relative to the face.
+
+Avoid:
+- Large red noses.
+- Oversized cartoon mouths.
+- Prominent teeth.
+- Long whisker pads.
+- Exaggerated smiles.
+
+## 3.5 Whiskers
+
+**Confidence: Medium**
+
+The photographs show fine, light-colored whiskers.
+
+Pixel-art treatment:
+- Use a few subtle whisker pixels or short pixel lines.
+- Keep them light and understated.
+- Preserve the clean facial silhouette.
+
+Whiskers are optional at very small display sizes.
+
+Do not introduce dark, prominent whiskers unless supported by future references.
+
+## 3.6 Fur and Coat
+
+**Confidence: High**
+
+Pawpaw has predominantly white fur.
+
+The photographs suggest:
+- White coat.
+- Dense and soft appearance.
+- Short, plush texture.
+- Subtle natural volume around the cheeks and body.
+- Minimal visible variation in coat color.
+
+### Pixel-Art Interpretation
+
+Use warm white as the primary color.
+
+Use subtle warm-gray or neutral-gray shading to communicate:
+- Cheek volume.
+- Chin shadows.
+- Chest depth.
+- Body curvature.
+- Paw separation.
+- Tail volume.
+
+The character must still read as a white cat.
+
+Avoid:
+- Cream-colored overall fur.
+- Yellow or orange fur.
+- Gray overall fur.
+- Invented body patches.
+- Stripes.
+- Excessive fur spikes.
+- Excessive individual fur pixels.
+
+The silhouette should be soft and compact rather than extremely fluffy.
+
+## 3.7 Body
+
+**Confidence: Medium**
+
+Pawpaw's body appears compact and youthful.
+
+Characteristics:
+- Small body.
+- Rounded chest.
+- Short-looking legs.
+- Compact torso.
+- Soft body silhouette.
+- Small rounded paws.
+
+The character should retain kitten-like proportions.
+
+Avoid making Pawpaw look like a large adult cat.
+
+## 3.8 Tail
+
+**Confidence: Medium**
+
+The tail is most visible in the walking pose.
+
+The photographs suggest:
+- White fur.
+- A soft, rounded silhouette.
+- Noticeable volume.
+- An upward-curved posture in the walking pose.
+
+The exact natural tail length and thickness remain uncertain.
+
+For the initial model:
+- Use a white tail.
+- Maintain a soft silhouette.
+- Avoid excessive length or exaggerated volume.
+- Keep its attachment point consistent.
+- Allow natural changes in curvature during movement.
+
+Do not invent tail markings.
+
+## 3.9 Paws
+
+**Confidence: Medium**
+
+Pawpaw has small, rounded paws.
+
+The paws should:
+- Match the white coat.
+- Have soft rounded silhouettes.
+- Remain proportional to the kitten's body.
+- Maintain clear ground contact.
+
+Pink paw pads may be used when visible in a specific pose, but their exact color and pattern should remain provisional until confirmed by a close-up photograph.
+
+---
+
+# 4. COLOR PALETTE
+
+The following is a proposed production palette based on the supplied photographs.
+
+These values are artistic estimates, not laboratory measurements of Pawpaw's actual colors.
+
+## 4.1 Fur Palette
+
+| Color | HEX | Usage |
+|---|---|---|
+| Snow Highlight | #FFFEFD | Small fur highlights |
+| Pawpaw White | #F5F2F0 | Main fur |
+| Warm Shadow | #E9E3E0 | Fur shading |
+| Deep Fur Shadow | #D9D0CC | Small shadow clusters |
+
+White should remain the dominant visual color.
+
+Avoid using too much gray shading.
+
+## 4.2 Face Palette
+
+| Color | HEX | Usage |
+|---|---|---|
+| Nose Pink | #EF9BA5 | Nose |
+| Soft Pink | #F3C1C3 | Inner ears |
+| Deep Pink | #C97984 | Mouth and nose details |
+| Warm Brown | #806044 | Main iris |
+| Golden Brown | #A4865E | Iris variation |
+| Dark Brown | #332A27 | Pupils and eye definition |
+
+The eye palette should emphasize warm brown and amber tones.
+
+## 4.3 Palette Restrictions
+
+- Maximum 10 primary colors.
+- Avoid large gradients.
+- Avoid pure black outlines around the entire body.
+- Avoid excessive pink on the face.
+- Keep fur shadows subtle.
+- Preserve the white-coat identity.
+
+For very small sprites, reduce the palette to approximately 7–8 colors.
+
+---
+
+# 5. AGE AND PROPORTIONS
+
+## 5.1 Character Age
+
+Pawpaw is approximately 5 months old.
+
+The initial character model must represent Pawpaw at this age.
+
+The character should look like a young kitten rather than an adult cat.
+
+## 5.2 Kitten Proportions
+
+Visual tendencies:
+- Relatively large head compared with the body.
+- Rounded cheeks.
+- Large expressive eyes.
+- Compact torso.
+- Small rounded paws.
+- Short-looking legs.
+- Youthful overall silhouette.
+
+These are flexible art-direction guidelines.
+
+Do not force numerical proportions that conflict with the actual photographs.
+
+## 5.3 Proportion Guidelines
+
+Recommended starting direction for the sitting pose:
+
+| Component | Suggested Proportion |
+|---|---|
+| Head height | Approximately 40–45% |
+| Torso height | Approximately 35–40% |
+| Lower body and paws | Remaining space |
+| Head width | Approximately 75–85% of maximum body width |
+| Eye size | Large relative to the muzzle |
+| Ear size | Small relative to the head |
+
+These values are starting points for pixel-art exploration, not strict anatomical measurements.
+
+The real Pawpaw reference takes priority.
+
+## 5.4 No Automatic Aging
+
+The initial application does not need a growth mechanic.
+
+The character should remain visually consistent with the approximately 5-month-old Pawpaw model.
+
+Future visual updates can intentionally reflect Pawpaw's growth if the user decides to introduce an aging feature.
+
+---
+
+# 6. PIXEL-ART STYLE GUIDE
+
+## 6.1 Art Direction
+
+**Cozy, soft, modern pixel art.**
+
+The result should feel:
+- Warm.
+- Charming.
+- Minimal.
+- Expressive.
+- Soft.
+- Recognizable.
+- Comfortable on a desktop.
+
+Pawpaw should look like a tiny pixel-art pet, not a heavily game-stylized mascot.
+
+Target balance:
+- 80% cozy desktop companion.
+- 20% virtual pet personality.
+
+## 6.2 Master Resolution
+
+Recommended master artwork canvas:
 
 **128 × 128 pixels.**
 
-This provides more room to preserve Pawpaw's facial details, especially its eyes, folded ears, nose, and cheek silhouette.
+This provides enough room for:
+- Large round eyes.
+- Folded ears.
+- Small nose.
+- Full cheeks.
+- Subtle fur shading.
+- Compact body details.
 
-Recommended runtime sizes:
+Recommended display sizes:
 
 | Resolution | Usage |
 |---|---|
-| 32 × 32 | Menu bar or tiny icon |
-| 48 × 48 | Compact desktop pet |
-| 64 × 64 | Small desktop representation |
-| 96 × 96 | Standard desktop representation |
+| 32 × 32 | Tiny icon |
+| 48 × 48 | Compact display |
+| 64 × 64 | Small desktop pet |
+| 96 × 96 | Standard desktop pet |
 | 128 × 128 | Master artwork |
 
-Use nearest-neighbor scaling when rendering smaller versions.
+Use nearest-neighbor scaling.
 
-Do not independently redraw the character for every display size unless a dedicated pixel-art optimization is required.
+Do not independently redesign Pawpaw at every resolution.
 
-## 6.3 Character Bounding Box
+## 6.3 Silhouette
 
-Recommended sitting character:
+The silhouette must communicate:
+- Round head.
+- Folded ears.
+- Compact body.
+- Small paws.
+- Soft tail.
 
-- Canvas: 96 × 96.
-- Character width: approximately 64–76 pixels.
-- Character height: approximately 78–86 pixels.
-- Bottom ground-contact position: Y = 88–92.
-- Horizontal center: X = 48.
+The silhouette should remain recognizable without facial details.
 
-Leave sufficient transparent padding for animation movement.
+## 6.4 Outlines
 
-Do not allow the ears, tail, or paws to touch the canvas boundary unnecessarily.
+Use selective outlines.
 
-## 6.4 Outline
+Dark colors should primarily define:
+- Eyes.
+- Pupils.
+- Nose details.
+- Small facial separations.
 
-Use a selective outline.
+Avoid thick black outlines around the entire body.
 
-Recommended approach:
-
-- Deep Charcoal for eye details and tiny facial separations.
-- Warm White and Soft Gray for subtle fur boundaries.
-- Avoid a thick black outline around the entire body.
-
-The character should feel soft, not heavily outlined.
+Use warm shadows to separate the white body from transparent backgrounds.
 
 ## 6.5 Shading
 
-Use cluster-based shading.
+Use deliberate pixel clusters.
 
 Recommended shading areas:
-
 - Under the chin.
-- Around the lower cheeks.
+- Along the cheeks.
 - Under the chest.
-- Between the front legs.
+- Between front paws.
 - Under the abdomen.
 - Beneath the paws.
-- Along the tail's lower edge.
+- Along the lower side of the tail.
 
-Avoid smooth vector-style gradients.
-
-Use deliberate pixel clusters.
+Avoid smooth gradients and excessive texture.
 
 ## 6.6 Pixel Density
 
-At 96 × 96 resolution:
+At 128 × 128:
+- Both eyes must be clearly readable.
+- Folded ears must be distinguishable.
+- Nose must remain small.
+- Cheeks must feel rounded.
+- Fur texture must remain subtle.
 
-- Eyes should be clearly readable.
-- Nose should occupy only a few pixels.
-- Ears should have visible folded silhouettes.
-- Fur texture should remain subtle.
-- Whiskers are optional.
-
-The face must remain recognizable when reduced to 48 × 48 pixels.
-
-## 6.7 Animation Scale
-
-Animation should be subtle.
-
-Recommended movement:
-
-- Breathing: 1–2 pixels.
-- Blinking: eye-state changes.
-- Head tilt: approximately 2–4 degrees.
-- Tail movement: approximately 2–5 pixels.
-- Body bounce: 1–3 pixels.
-- Walking: small vertical movement.
-
-Avoid large exaggerated deformation.
+At 48 × 48:
+- Preserve eye color and eye placement.
+- Preserve folded-ear silhouette.
+- Preserve nose visibility.
+- Simplify minor fur details.
 
 ---
 
-# 7. Character Model Specifications
+# 7. MASTER CHARACTER MODEL
 
-All future poses must use the same underlying model.
+All future poses must use one consistent character model.
 
 ## 7.1 Front View
 
-**Default appearance.**
+The primary identity view.
 
-Head:
-- Broad and rounded.
+Requirements:
+- Round head.
+- Full cheeks.
 - Small folded ears.
-- Large round brown eyes.
+- Large amber-brown eyes.
 - Small pink nose.
-- Short white muzzle.
+- Short muzzle.
+- Compact body.
+- Small paws.
 
-Body:
-- Compact torso.
-- Rounded chest.
-- Small front paws.
-- Short-to-medium legs.
-
-Tail:
-- Mostly hidden behind the body unless intentionally shown.
-
-The face should be symmetrical in the neutral front-facing pose.
+The face should be approximately symmetrical in the neutral front-facing pose.
 
 ## 7.2 Side View
 
-The side view must preserve the same facial proportions.
-
-Head:
+Requirements:
 - Rounded forehead.
 - Short muzzle.
-- Small pink nose.
+- Small nose.
 - One visible eye.
-- Small folded ear.
-
-Body:
+- Folded ear silhouette.
 - Compact torso.
-- Rounded back.
-- Soft chest.
-- Short-to-medium legs.
+- Rounded chest.
+- Natural kitten posture.
+- White tail.
 
-Tail:
-- Fluffy.
-- Moderately thick.
-- Curved naturally behind the body.
-
-Do not elongate the muzzle in side view.
+Do not elongate the muzzle.
 
 ## 7.3 Three-Quarter View
 
-The three-quarter view is important for interaction and desktop movement.
+This is an important view for desktop interactions.
 
 Requirements:
+- Preserve eye size.
+- Adjust eye visibility naturally.
+- Maintain cheek volume.
+- Preserve nose placement.
+- Keep folded ears recognizable.
+- Maintain head-to-body proportions.
 
-- Maintain the same eye size.
-- Adjust eye visibility according to perspective.
-- Keep the nose small.
-- Preserve the cheek silhouette.
-- Show the folded ear on the visible side.
-- Maintain the same head-to-body ratio.
+The character must look like the same Pawpaw in every angle.
 
-Do not redesign the face for angled views.
+## 7.4 Back View
 
-## 7.4 Sitting Pose
+Requirements:
+- Predominantly white fur.
+- Small folded-ear silhouette visible from behind.
+- Rounded head and compact body.
+- Natural tail attachment.
+- Consistent body proportions.
+
+Do not introduce unobserved coat markings.
+
+## 7.5 Sitting Pose
 
 **Primary default idle pose.**
 
-Pawpaw sits upright with:
+Pawpaw sits upright.
 
+Requirements:
 - Front paws close together.
 - Rounded chest.
 - Hindquarters resting on the ground.
 - Head slightly elevated.
 - Eyes open.
-- Tail resting alongside or behind the body.
+- Tail resting naturally alongside or behind the body.
 
-The posture should feel relaxed and comfortable.
+This should be the main pose when the user is working.
 
-This pose is the default state when the user is working.
+## 7.6 Sleeping Pose
 
-## 7.5 Sleeping Pose
+Pawpaw sleeps in a comfortable, relaxed position.
 
-Pawpaw sleeps in a curled position.
-
-Requirements:
-
-- Body forms a compact rounded silhouette.
-- Head rests close to the body.
-- Eyes completely closed.
-- Paws tucked inward.
-- Tail curves around or alongside the body.
-
-Use minimal visible facial detail.
-
-A subtle breathing animation should communicate life.
-
-## 7.6 Walking Pose
-
-Walking should use a natural four-legged cat posture.
+The supplied reference includes a lying-down pose.
 
 Requirements:
+- Eyes closed.
+- Body relaxed.
+- Paws naturally positioned.
+- Head resting close to the body.
+- Tail resting alongside the body.
 
-- Body remains horizontal.
-- Head faces the direction of movement.
-- Legs alternate naturally.
-- Tail curves upward.
-- Paws maintain clear ground contact.
+A curled sleeping variation can be developed later, but the primary sleeping sprite should follow the photographic reference.
 
-Do not use a permanently upright human-like walking posture.
+## 7.7 Walking Pose
 
-The upright hind-leg pose in the reference should be reserved for special interactions, not normal walking.
+Use natural four-legged cat movement.
 
-## 7.7 Pose-Specific Anchor Rules — New
+Requirements:
+- Horizontal body posture.
+- Head facing movement direction.
+- Alternating legs.
+- Small paw movement.
+- Natural torso movement.
+- Tail following the body.
 
-Do not force every pose to share the same visual ground-contact point.
+Do not use an upright human-like walking pose.
 
-Sitting, standing, walking, and sleeping have different physical silhouettes.
+## 7.8 Upright Pose
 
-Use:
-- A consistent world-space reference anchor for normal standing, sitting, and walking poses.
-- Pose-specific offsets for sleeping, rolling, stretching, and other horizontal poses.
-- Explicit animation metadata for anchor offsets.
+The reference includes a pose where Pawpaw balances on its hind legs.
 
-The objective is to prevent unintended floating, jumping, or sudden position changes during transitions.
+This is a special interaction pose.
+
+Use it for:
+- Asking for attention.
+- Begging.
+- Playful reactions.
+- Looking at the user.
+
+It should not become the default walking or idle posture.
 
 ---
 
-# 8. Facial Expressions
+# 8. FACIAL EXPRESSIONS
 
-Pawpaw's expressions should be readable through small changes in the eyes, ears, head, and body.
+The expressions should be created by changing eye shape, pupil direction, head position, and subtle body language.
+
+Do not redesign the underlying face for every expression.
 
 ## 8.1 Happy
 
-Eyes:
-- Slightly narrowed.
-- Soft curved appearance.
-
-Ears:
-- Relaxed.
-
-Mouth:
-- Very subtle upward expression.
-
-Tail:
-- Gentle movement.
-
-Body:
-- Relaxed and slightly elevated.
-
-Animation:
+- Soft, slightly narrowed eyes.
+- Relaxed folded ears.
+- Subtle mouth expression.
+- Gentle tail movement.
 - Small body bounce.
-- Gentle blink.
-- Optional heart bubble.
 
 ## 8.2 Sleepy
 
-Eyes:
-- Half-closed.
-
-Ears:
-- Relaxed and slightly lowered.
-
-Mouth:
-- Neutral.
-
-Tail:
-- Still.
-
-Body:
-- Head slightly lowered.
-- Body relaxed.
-
-Animation:
-- Slow blinking.
+- Half-closed eyes.
+- Relaxed ears.
+- Slightly lowered head.
 - Gentle breathing.
-- Occasional small head dip.
+- Slow blinking.
 
 ## 8.3 Bored
 
-Eyes:
-- Half-open.
-- Looking slightly away.
-
-Ears:
-- Neutral.
-
-Mouth:
-- Neutral.
-
-Tail:
-- Slow occasional movement.
-
-Body:
-- Relaxed sitting posture.
-
-Animation:
-- Look left.
-- Look right.
-- Small sigh-like body movement.
+- Half-open eyes.
+- Gaze directed slightly away.
+- Relaxed posture.
+- Occasional tail movement.
+- Small head turns.
 
 ## 8.4 Playful
 
-Eyes:
-- Wide open.
-
-Ears:
-- Slightly forward.
-
-Mouth:
-- Neutral or subtle smile.
-
-Tail:
-- Raised and animated.
-
-Body:
-- Slightly lowered front body.
-- Hindquarters elevated when preparing to play.
-
-Animation:
-- Small bounce.
-- Paw movement.
-- Brief head tilt.
+- Wide, attentive eyes.
+- Slight forward body lean.
+- One paw raised.
+- Tail movement.
+- Small playful bounce.
 
 ## 8.5 Grumpy
 
-Eyes:
-- Narrowed.
+- Narrowed eyes.
+- Subtle downward facial expression.
+- Ears slightly adjusted within the folded structure.
+- Short tail flick.
+- Small head turn away.
 
-Ears:
-- Slightly lowered or angled outward.
-
-Mouth:
-- Small downward expression.
-
-Tail:
-- Short, deliberate movement.
-
-Body:
-- Slightly tense.
-
-Animation:
-- Brief eye narrowing.
-- Small tail flick.
-- Subtle head turn away.
-
-Avoid aggressive snarling or exaggerated anger.
+Avoid aggressive expressions.
 
 ## 8.6 Surprised
 
-Eyes:
-- Fully open.
-- Pupils visually prominent.
-
-Ears:
-- Slightly raised where physically possible.
-
-Mouth:
-- Tiny open-mouth expression.
-
-Tail:
-- Briefly raised.
-
-Body:
-- Slight upward movement.
-
-Animation:
-- One-frame reaction accent.
+- Eyes fully open.
+- Pupils prominent.
+- Slight head movement.
 - Small body recoil.
-- Return to idle.
+- Tail briefly raised.
+
+Do not make the ears fully upright.
 
 ## 8.7 Curious
 
-Eyes:
-- Wide open.
-- Looking toward the object or cursor.
-
-Ears:
-- Slightly forward.
-
-Mouth:
-- Neutral.
-
-Tail:
-- Gently curved.
-
-Body:
-- Head tilted.
-
-Animation:
+- Wide eyes.
 - Head tilt.
-- Eye movement.
-- Small forward lean.
+- Gaze directed toward the object or cursor.
+- Slight forward lean.
 
 ## 8.8 Relaxed
 
-Eyes:
-- Soft and partially closed.
-
-Ears:
-- Natural resting position.
-
-Mouth:
-- Neutral.
-
-Tail:
-- Resting.
-
-Body:
-- Comfortable sitting posture.
-
-Animation:
+- Soft, partially closed eyes.
+- Natural folded ears.
+- Neutral mouth.
 - Gentle breathing.
-- Occasional blink.
+- Comfortable sitting posture.
 
 ## 8.9 Attention-Seeking
 
-Eyes:
-- Looking directly toward the user.
+- Direct eye contact.
+- One paw raised.
+- Slight head tilt.
+- Small forward lean.
+- Optional speech bubble.
 
-Ears:
-- Forward-oriented where possible.
+The character should seek attention without becoming intrusive.
 
-Mouth:
-- Neutral.
+## 8.10 Wink
 
-Tail:
-- Small repeated movement.
+Based on the supplied fifth pose.
 
-Body:
-- Slight forward lean.
-- One paw may lift.
+- One eye closed.
+- Other eye remains open.
+- Small playful expression.
+- Maintain the original eye shape and spacing.
 
-Animation:
-- Paw raise.
-- Small head tilt.
-- Brief visual bubble.
+## 8.11 Lick Nose
 
-The character should ask for attention without becoming visually noisy.
+Based on the supplied fourth pose.
+
+- Eyes remain open and attentive.
+- Small pink tongue appears briefly.
+- Tongue must be proportionally small.
+- Return to the default face after the reaction.
+
+## 8.12 Sleepy Smile
+
+Based on the supplied second pose.
+
+- Both eyes closed.
+- Relaxed cheeks.
+- Very subtle mouth expression.
+- Comfortable head position.
 
 ---
 
-# 9. Personality and Visual Behavior
+# 9. PERSONALITY AND BEHAVIOR
 
-Pawpaw should behave like a gentle, curious pet.
+Pawpaw should feel like a young kitten living on the user's desktop.
 
-The personality should be communicated through timing and body language rather than exaggerated facial expressions.
+The character's personality should come through behavior and timing rather than excessive animations.
 
-## 9.1 Personality and Animation Separation — New
+## 9.1 Quiet Companion
 
-Separate Pawpaw's internal mood from its current animation.
+Pawpaw spends most of its time sitting, resting, or quietly observing.
 
-**Mood examples:**
-- happy
-- sleepy
-- bored
-- playful
-- grumpy
-- curious
-- relaxed
+## 9.2 Curious Kitten
 
-**Animation examples:**
-- idle
-- blinking
-- breathing
-- walking
-- sleeping
-- waking
-- typing
-- petting
-- playing
-- dragging
+Pawpaw occasionally:
+- Looks toward the cursor.
+- Tilts its head.
+- Looks around.
+- Reacts to nearby movement.
 
-A mood can influence animation selection without being an animation itself.
+## 9.3 Playful Kitten
 
-For example:
-- Mood: happy | Animation: idle
-- Mood: sleepy | Animation: sitting
-- Mood: playful | Animation: playing
-- Mood: curious | Animation: head-tilt
+Pawpaw occasionally:
+- Reaches with one paw.
+- Follows a small object.
+- Rolls over.
+- Moves its tail.
+- Performs a playful bounce.
 
-This separation will make future behavior logic easier to extend.
+## 9.4 Sleepy Kitten
 
+When the user has been inactive for a while, Pawpaw may:
+- Blink slowly.
+- Lower its head.
+- Lie down.
+- Fall asleep.
 
-## Behavioral Principles
+## 9.5 Affectionate Companion
 
-### Quiet Companion
+When petted:
+- Eyes close.
+- Head lowers.
+- Body relaxes.
+- Tail moves gently.
 
-Pawpaw spends most of its time resting, sitting, or quietly observing.
-
-### Curious Observer
-
-Pawpaw occasionally looks toward the cursor or reacts to movement.
-
-### Playful Pet
-
-Pawpaw sometimes bats at the cursor or follows a small visual object.
-
-### Sleepy Friend
-
-Pawpaw can fall asleep after remaining inactive.
-
-### Affectionate Companion
-
-Pawpaw responds positively to gentle interaction.
-
-### Independent Character
+## 9.6 Independent Behavior
 
 Pawpaw should not react to every cursor movement.
 
-Occasional independent behavior makes the character feel alive.
+It should occasionally perform independent idle behaviors.
 
-## Suggested Behavior Frequencies
+The character should feel alive without demanding constant attention.
 
-These are starting recommendations, not mandatory timings.
+## 9.7 Silent Communication
 
-- Idle blinking: randomized every 3–7 seconds.
-- Breathing: continuous, subtle.
-- Idle look-around: every 12–30 seconds.
-- Sleep transition: after extended inactivity.
-- Tail movement: occasional.
-- Attention request: infrequent.
-- Playful behavior: occasional and context-dependent.
+Pawpaw does not use sound effects or meowing.
 
-Use randomized timing ranges to avoid mechanical repetition.
+Use:
+- Facial expressions.
+- Body language.
+- Small visual symbols.
+- Speech bubbles.
 
 ---
 
-# 10. Animation Specifications
+# 10. ANIMATION SPECIFICATIONS
 
-Every animation must use the same Pawpaw model.
+All animations must use the same approved master character model.
 
 ## 10.1 Idle
 
-**Type:** Frame-by-frame with small variations.
-
-Movement:
 - Occasional blinking.
-- Slight head adjustment.
-- Very subtle body movement.
-
-Unchanged:
-- Face proportions.
-- Fur color.
-- Ear structure.
-- Body proportions.
+- Slight head adjustments.
+- Subtle body movement.
+- Occasional gaze changes.
 
 ## 10.2 Breathing
 
-**Type:** Procedural movement.
+- Subtle chest movement.
+- Small body shifts.
+- Approximately 1–2 pixel movement at master sprite scale.
 
-Movement:
-- Chest expands slightly.
-- Chest contracts slightly.
-- Body shifts by 1–2 pixels.
-
-Avoid scaling the entire character excessively.
+Do not scale the entire character excessively.
 
 ## 10.3 Typing
 
-**Type:** Frame-by-frame.
+Pawpaw sits beside a tiny laptop.
+
+The laptop is a separate prop.
 
 Movement:
-- Paw positions alternate.
-- Head looks toward laptop.
-- Eyes occasionally blink.
+- Small alternating paw movements.
+- Head directed toward the laptop.
+- Occasional blinking.
 - Body remains seated.
 
-The laptop is a separate prop, not part of Pawpaw's character model.
+The pose should be a special stylized interaction, not a permanent change to Pawpaw's anatomy.
 
 ## 10.4 Walking
 
-**Type:** Frame-by-frame.
+Recommended 6–8 frames.
 
 Movement:
-- Alternating front and rear legs.
-- Subtle torso bob.
-- Tail movement.
-- Head stabilization.
-
-Use approximately 6–8 frames for a complete walking cycle.
+- Alternating front legs.
+- Alternating rear legs.
+- Small torso bob.
+- Natural tail movement.
+- Stable head position.
 
 ## 10.5 Sleeping
 
-**Type:** Frame-by-frame with procedural breathing.
-
-Movement:
 - Eyes closed.
-- Body curled.
-- Tail resting.
-- Minimal head movement.
-
-Use occasional small ear movement.
+- Relaxed body.
+- Subtle breathing.
+- Occasional small ear movement.
 
 ## 10.6 Waking
-
-**Type:** Frame-by-frame.
 
 Sequence:
 1. Eyes begin opening.
 2. Head lifts.
-3. Front legs extend.
-4. Back arches gently.
-5. Body returns to sitting.
-
-The face must retain the standard eye and nose design.
+3. Front paws extend.
+4. Body stretches gently.
+5. Pawpaw returns to sitting.
 
 ## 10.7 Playing
 
-**Type:** Frame-by-frame.
-
-Movement:
 - Head tracks a small object.
 - One paw reaches forward.
 - Body leans slightly.
 - Tail moves.
 
-Use a separate object sprite.
+Use separate object sprites.
 
-## 10.8 Happy
+## 10.8 Petting
 
-**Type:** Small frame variations.
-
-Movement:
-- Eyes soften.
-- Body bounces slightly.
-- Tail moves gently.
-
-Do not change the fundamental face structure.
-
-## 10.9 Grumpy
-
-**Type:** Frame-by-frame.
-
-Movement:
-- Eyes narrow.
-- Ears lower slightly.
-- Tail flicks.
-- Head turns away.
-
-Keep the expression subtle.
-
-## 10.10 Petting
-
-**Type:** Procedural plus frame variations.
-
-Movement:
 - Eyes close.
-- Head lowers slightly.
+- Head lowers.
 - Body relaxes.
 - Tail moves slowly.
 
-Optional:
-- Small heart bubble.
+Optional small heart visual.
 
-## 10.11 Surprised
+## 10.9 Surprised
 
-**Type:** Short frame-by-frame reaction.
-
-Movement:
 - Eyes open.
 - Head moves upward.
 - Body briefly recoils.
-- Tail raises.
+- Return to the previous appropriate state.
 
-Return to the previous state afterward.
+## 10.10 Attention
 
-## 10.12 Attention
-
-**Type:** Small frame variations.
-
-Movement:
 - One paw raises.
 - Head tilts.
 - Eyes look toward the user.
+- Optional small speech bubble.
 
-Optional visual bubble:
-- Small heart.
-- Question mark.
-- Tiny paw symbol.
+## 10.11 Rolling Over
 
-## 10.13 Chasing
+Based on the supplied ninth pose.
 
-**Type:** Frame-by-frame walking plus procedural positioning.
+- Body rotates into a relaxed side/back position.
+- Paws become visible.
+- Head follows the body.
+- Tail adjusts naturally.
 
-Movement:
-- Head follows target.
-- Legs cycle.
-- Tail follows movement.
-- Body faces the target.
+Use this for playful and petting interactions.
 
-The cursor or object should remain a separate interaction target.
+## 10.12 Dragging
 
-## 10.14 Dragging
-
-**Type:** Procedural positioning plus frame variations.
-
-Movement:
-- Paws may move slightly.
-- Body remains attached to cursor position.
+- Character follows the cursor.
+- Small paw adjustments.
 - Eyes react.
 - Tail follows with a small delay.
 
-Avoid stretching or distorting the character.
+Do not stretch or distort the character.
 
-The character should retain its recognizable silhouette.
+## 10.13 Special Idle Animations
 
-## 10.15 Kitten Movement Reference — New
+The following may be used occasionally:
+- Lick nose.
+- Wink.
+- Head tilt.
+- Look around.
+- Sleepy smile.
 
-Pawpaw's movement should feel like a young domestic kitten.
-
-Prioritize:
-- Small, quick head movements.
-- Curious head tilts.
-- Short playful paw reaches.
-- Gentle body bounces.
-- Occasional stretches.
-- Natural four-legged walking.
-- Small changes in sitting posture.
-- Playful tail movement.
-
-Avoid overly precise, mechanical, or human-like movement.
-
-Movement should feel organic, subtle, and occasionally unpredictable.
-
+These should be short, infrequent, and randomized.
 
 ---
 
-# 11. Sprite Sheet Production Guidelines
+# 11. SPRITE SHEET PRODUCTION
 
-## 11.1 Recommended Sprite Dimensions
+## 11.1 Master Canvas
 
-Master canvas: 96 × 96 pixels.
+Recommended master sprite canvas:
+
+**128 × 128 pixels.**
 
 Use transparent backgrounds.
 
-Each frame should have identical canvas dimensions within its animation set.
+Each animation set must use consistent frame dimensions.
 
-## 11.2 Suggested Sprite Sheet Organization
+## 11.2 Initial Sprite Library
 
-Organize sprites by animation rather than putting every animation into one enormous sheet.
-
-Recommended initial production structure:
-
-| Sprite Sheet | Frames |
+| Animation | Suggested Frames |
 |---|---:|
 | idle | 6 |
 | breathing | 4 |
@@ -1158,232 +1004,188 @@ Recommended initial production structure:
 | petting | 6 |
 | surprised | 4 |
 | attention | 6 |
-| chasing | 8 |
+| rolling | 8 |
 | dragging | 4 |
+| blink | 2 |
+| lick_nose | 4 |
+| wink | 3 |
+| head_tilt | 4 |
 
-These are initial targets. Some animations can reuse frames from other states.
+Some animations may reuse frames from other animation sets.
 
-## 11.3 Pivot Point
+Do not create unnecessary duplicate artwork.
 
-Use a consistent character anchor.
-
-For standing and sitting sprites:
-- Horizontal anchor: center of body.
-- Vertical anchor: ground-contact position.
-
-Recommended pivot:
-- X = 48.
-- Y = 90.
-
-Sleeping and rolling poses may need different visual offsets, but their world-space anchor should remain consistent.
-
-## 11.4 Ground Contact
-
-The bottom of the paws should align consistently with the desktop ground position.
-
-Do not let the character float between animation frames.
-
-## 11.5 Frame Consistency
+## 11.3 Frame Consistency
 
 Every frame must preserve:
+- Same character identity.
+- Same head proportions.
+- Same eye size and spacing.
+- Same folded-ear design.
+- Same color palette.
+- Same pixel density.
+- Same overall scale.
 
-- Identical canvas dimensions.
-- Identical character scale.
-- Consistent head size.
-- Consistent eye positions.
-- Consistent ear design.
-- Consistent color palette.
+## 11.4 Anchor and Positioning
 
-Only the intended animation elements should change.
+Use pose-specific anchor metadata.
 
-## 11.6 Transparent Background
+Sitting, standing, walking, sleeping, and rolling have different silhouettes.
 
-All character sprites must use genuine transparency.
+Do not force every pose to use an identical visual ground-contact point.
+
+Use a consistent world-space reference for normal upright poses and explicit offsets for horizontal poses.
+
+## 11.5 Transparency
+
+All character sprite backgrounds must be genuinely transparent.
 
 Do not include:
-- White background.
-- Colored background.
-- Floor texture.
-- Decorative borders.
+- Background colors.
+- Room scenery.
 - Text.
 - Watermarks.
-- Shadows baked into the background.
+- Decorative borders.
+- Baked-in desktop shadows.
 
-If a ground shadow is needed, implement it as a separate sprite or procedural element.
+Ground shadows should be separate runtime elements or independent assets.
 
-## 11.7 Looping
-
-Idle, breathing, walking, and sleeping should loop seamlessly.
-
-Reaction animations should generally play once and return to an appropriate idle state.
-
-Avoid abrupt changes between the final and first frame of looping animations.
-
-## 11.8 Pixel-Perfect Rendering
+## 11.6 Pixel-Perfect Rendering
 
 Use nearest-neighbor scaling.
 
-Never use:
-- Bilinear interpolation.
-- Smooth image scaling.
-- Blur filters.
-- Anti-aliased scaling.
+Disable image smoothing.
 
-The character should retain sharp pixel edges at all supported sizes.
+Keep sprite coordinates aligned to the pixel grid.
+
+Avoid blur and anti-aliased scaling.
 
 ---
 
-# 12. Character Consistency Rules
+# 12. CHARACTER CONSISTENCY RULES
 
-This is the most important section of the document.
+This section is mandatory for every future Pawpaw asset.
 
-The following rules are mandatory for every future Pawpaw sprite.
+## 12.1 Features That Must Never Change
 
-## 12.1 Features That Must NEVER Change
-
-### Eye Placement
-
-- Large round eyes.
-- Same relative spacing.
-- Same general size.
-- Brown/olive iris.
-- Dark pupil.
-- Small highlight.
-
-### Face Proportions
-
+### Face
 - Rounded head.
 - Full cheeks.
 - Short muzzle.
 - Small pink nose.
-- Consistent facial spacing.
+- Large round eyes.
 
-### Fur
-
-- Predominantly white.
-- No invented markings.
-- No stripes.
-- No colored body patches.
+### Eyes
+- Warm brown/amber direction.
+- Dark pupils.
+- Consistent relative spacing.
+- Small highlights.
 
 ### Ears
+- Small folded ears.
+- Forward/downward fold.
+- Rounded tips.
+- Subtle pink inner ear.
 
-- Small.
-- Folded or forward-bent.
-- Rounded triangular silhouette.
-- Pink inner ear.
+### Fur
+- Predominantly white.
+- Dense, plush appearance.
+- No invented body markings.
 
 ### Body
-
-- Compact.
-- Soft.
+- Compact kitten proportions.
 - Rounded chest.
-- Short-to-medium legs.
+- Small paws.
+- Youthful silhouette.
 
 ### Tail
-
 - White.
-- Fluffy.
-- Moderately thick.
-- Consistent attachment point and silhouette.
+- Soft silhouette.
+- Consistent attachment point.
 
-### Pixel Style
-
-- Same palette.
-- Same outline treatment.
-- Same pixel density.
-- Same shading technique.
-- Same general cluster style.
+### Art Style
+- Consistent palette.
+- Consistent pixel density.
+- Consistent outline treatment.
+- Consistent shading.
 
 ## 12.2 Features Allowed to Change
-
-The following elements may change during animation:
 
 - Eye openness.
 - Pupil direction.
 - Head angle.
-- Ear angle within the established folded-ear structure.
+- Folded-ear angle within its natural structure.
 - Paw position.
 - Leg position.
 - Tail angle.
 - Tail curvature.
 - Body posture.
 - Mouth expression.
-- Small body movement.
+- Body movement.
 
 ## 12.3 Features That Must Not Be Invented
 
-Do not introduce:
-
-- Orange or brown fur patches.
+- Orange or cream body patches.
 - Dark stripes.
 - Different eye colors.
-- Pointed upright ears as the default.
-- Long hair tufts.
-- Large canine teeth.
-- Oversized cartoon mouths.
-- Unobserved facial markings.
+- Tall, permanently upright ears.
+- Long muzzle.
+- Excessive fur tufts.
+- Large cartoon mouth.
+- Exaggerated teeth.
+- Unobserved markings.
 
-## 12.4 AI Generation Consistency Rule
+## 12.4 AI Asset Generation Rules
 
-When generating future Pawpaw sprites using an image-generation model, always provide the same character description and color palette.
+Every future image-generation request must use:
+1. This CDD.
+2. The approved master character reference sheet.
+3. The original Pawpaw photographs when available.
 
-Generate one master reference sheet first.
+Never generate every animation independently without using the approved master reference.
 
-Use that master sheet as the visual reference for subsequent sprite production.
+The character model takes priority over the requested pose.
 
-Do not independently redesign Pawpaw for each animation.
-
-**The character model takes priority over the requested pose.**
-
-If an animation prompt conflicts with the established model, preserve the model and simplify the animation.
+If an animation conflicts with the character's identity, simplify the animation instead of changing Pawpaw.
 
 ---
 
-# 13. Technical Implementation Recommendations
+# 13. TECHNICAL IMPLEMENTATION
 
-Target implementation:
+## 13.1 Technology
 
 - Tauri 2.
 - React.
 - TypeScript.
-- macOS desktop environment.
+- Rust native backend.
+- HTML Canvas or dedicated pixel-art renderer.
+- CSS for UI and visual effects.
 
-## 13.1 Rendering
-
-Recommended rendering approach:
-
-Use HTML Canvas or a dedicated pixel-art rendering component.
+## 13.2 Rendering
 
 Canvas is suitable for:
-- Sprite frame rendering.
-- Nearest-neighbor scaling.
+- Sprite rendering.
 - Animation timing.
+- Nearest-neighbor scaling.
 - Procedural movement.
 - Character positioning.
 
-CSS can be used for:
-- Window-level positioning.
-- Simple visual transitions.
-- UI overlays.
+CSS is suitable for:
+- Window positioning.
 - Speech bubbles.
+- UI overlays.
+- Small transitions.
 - Desktop interaction effects.
 
-## 13.2 Rendering Settings
+## 13.3 Rendering Settings
 
-For HTML Canvas:
-
-- Disable image smoothing.
-- Use integer scaling factors where practical.
-- Keep sprite coordinates aligned to the pixel grid.
-- Avoid fractional sprite positions when rendering.
-
-Conceptual setting:
+Canvas:
 
 ```typescript
 ctx.imageSmoothingEnabled = false;
 ```
 
-For CSS-rendered sprites:
+CSS:
 
 ```css
 .pawpaw-sprite {
@@ -1391,83 +1193,64 @@ For CSS-rendered sprites:
 }
 ```
 
-## 13.3 Animation Architecture
+Use integer scaling wherever practical.
 
-Recommended separation:
+## 13.4 Architecture Separation
 
+Separate:
 1. Character model.
 2. Animation controller.
 3. Sprite assets.
-4. Interaction controller.
-5. Behavior scheduler.
-6. Speech bubble system.
+4. Mood system.
+5. Behavior engine.
+6. Interaction controller.
+7. Speech bubble system.
 
-The character model should not be duplicated for each animation.
+Mood and animation must not be treated as the same state.
 
-Use a state machine to control transitions.
-
-Suggested states:
+Example:
 
 ```typescript
-type PawpawState =
+type PawpawMood =
+  | "happy"
+  | "sleepy"
+  | "bored"
+  | "playful"
+  | "grumpy"
+  | "curious"
+  | "relaxed";
+
+type PawpawAnimation =
   | "idle"
-  | "typing"
+  | "breathing"
   | "walking"
   | "sleeping"
   | "waking"
+  | "typing"
   | "playing"
-  | "happy"
-  | "grumpy"
   | "petting"
   | "surprised"
   | "attention"
-  | "chasing"
+  | "rolling"
   | "dragging";
 ```
 
-## 13.4 Animation Priority
+A mood influences animation selection but does not replace the animation state.
 
-When multiple events occur, use an animation priority system.
-
-Suggested priority:
-
-1. Dragging.
-2. Surprised.
-3. Petting.
-4. Playing / Chasing.
-5. Attention.
-6. Walking.
-7. Typing.
-8. Idle / Breathing.
-
-This is a starting recommendation and can be adjusted during implementation.
-
-## 13.5 Desktop Positioning
-
-Pawpaw should be able to:
-
-- Sit in a corner.
-- Move horizontally.
-- Follow the cursor.
-- React to cursor proximity.
-- Be dragged.
-- Return to a resting position.
-
-Movement should preserve the character's ground-contact anchor.
-
-## 13.6 Asset Organization
-
-Suggested project structure:
+## 13.5 Asset Organization
 
 ```text
 src/
   assets/
     pawpaw/
       reference/
-        pawpaw-master-reference.png
+        original/
+        master-character-reference.png
+        character-design-document.md
 
       sprites/
         idle/
+        breathing/
         typing/
         walking/
         sleeping/
@@ -1478,19 +1261,21 @@ src/
         petting/
         surprised/
         attention/
-        chasing/
+        rolling/
         dragging/
+        special/
 
       props/
         laptop/
         toys/
-        speech-bubbles/
+        visual-effects/
 
   components/
     Pawpaw/
       Pawpaw.tsx
       PawpawCanvas.tsx
       PawpawAnimator.ts
+      PawpawMood.ts
       PawpawStateMachine.ts
       PawpawInteractions.ts
 
@@ -1498,69 +1283,106 @@ src/
     pawpaw.ts
 ```
 
-Keep original source sprites separate from generated or runtime-scaled assets.
+Keep original artwork separate from runtime-scaled assets.
 
 ---
 
-# 14. Open Questions and Uncertain Visual Characteristics
+# 14. OPEN QUESTIONS AND UNCERTAIN CHARACTERISTICS
 
-The supplied reference provides a strong visual foundation, but some characteristics cannot be established precisely.
+The supplied ten-pose reference provides a strong foundation.
 
-These should remain open until verified using additional original photographs.
+However, the following details should remain provisional until more original photographs are available.
 
-| Characteristic | Current Assessment | Status |
+| Characteristic | Current Assessment | Confidence |
 |---|---|---|
-| Exact breed | Cannot be confirmed from appearance alone | Unknown |
-| Exact eye color | Brown/olive-brown appearance | Approximate |
-| Natural tail length | Partially visible | Uncertain |
-| Natural tail thickness | Appears fluffy | Approximate |
-| Fur length | Short-to-medium plush appearance | Approximate |
-| Paw pad color | Pink appears in limited views | Uncertain |
-| Ear symmetry | Slight variations across panels | Uncertain |
-| Exact body proportions | Different poses affect apparent proportions | Approximate |
-| Natural body weight/build | Cannot be determined | Unknown |
-| Whisker color | Appears light | Approximate |
+| Breed designation | Scotis BSH, as provided by owner | User-provided |
+| Age | Approximately 5 months | User-provided |
+| Fur color | Predominantly white | High |
+| Eye color | Warm brown/amber | High |
+| Ear structure | Small folded ears | High |
+| Face shape | Round, full cheeks | High |
+| Fur length | Short, dense, plush | Medium |
+| Tail length | Not fully established | Low |
+| Tail thickness | Soft, moderately full | Medium |
+| Paw pad color | Not clearly visible | Low |
+| Exact body proportions | Affected by pose and perspective | Medium |
 
+Do not infer pedigree, genetic background, or exact breed classification from appearance alone.
 
-## 14.1 Age and Future Visual Updates — New
+Use the owner's breed designation as project metadata.
 
-Pawpaw's current age is approximately 5 months.
+## Additional Photographs That Would Help
 
-This CDD describes the initial visual model, not a permanent biological age.
+If available:
+1. Straight-on face close-up.
+2. Full-body side profile.
+3. Full-body standing photograph.
+4. Tail close-up.
+5. Ear close-up.
+6. Paw-pad close-up.
 
-Future updates may revise:
-- Body proportions.
-- Head-to-body relationship.
-- Fur appearance.
-- Facial proportions.
-- Overall character scale.
+These are optional and not required to start the first visual prototype.
 
-However, updates must preserve Pawpaw's defining identity.
+---
 
-The application should not automatically change the character's artwork based on elapsed time. Any future aging feature should be an intentional product decision.
+# 15. MASTER CHARACTER REFERENCE SHEET REQUIREMENTS
 
-## Additional Reference Material Recommended
+Before creating the production sprite library, create one approved master reference sheet.
 
-For a future CDD revision, the most useful additional photographs would be:
+The reference sheet must contain:
 
-1. Straight-on face photograph.
-2. Full-body standing photograph from the side.
-3. Full-body sitting photograph from the front.
-4. Full-body photograph showing the entire tail.
-5. Close-up photograph of the ears.
+## Main Views
+- Front.
+- Side.
+- Three-quarter.
+- Back.
 
-These should ideally be original photographs in natural lighting.
+## Main Poses
+- Sitting.
+- Standing.
+- Walking.
+- Sleeping.
+- Rolling over.
 
-They are not required to begin the first pixel-art prototype.
+## Facial Expressions
+- Neutral.
+- Happy.
+- Sleepy.
+- Curious.
+- Playful.
+- Grumpy.
+- Surprised.
+- Wink.
+
+## Reference Sheet Rules
+
+- All views must represent the same Pawpaw.
+- Maintain consistent eye color.
+- Maintain consistent folded ears.
+- Maintain consistent face proportions.
+- Maintain consistent body proportions.
+- Use the same color palette.
+- Use a clean, neutral background.
+- No unnecessary props.
+- No text covering the character.
+- No perspective distortion.
+
+The master sheet must be reviewed and approved before production sprite generation begins.
 
 ---
 
 # FINAL DESIGN DIRECTIVE
 
-Pawpaw is a young kitten of approximately 5 months old, with predominantly white fur, a rounded youthful face, large brown/olive eyes, a small pink nose, small folded ears, and a compact body.
+Pawpaw is a young kitten of approximately 5 months old, identified by its predominantly white coat, rounded face, full cheeks, large warm amber-brown eyes, small pink nose, distinctive folded ears, and compact youthful body.
 
-The pixel-art character must preserve Pawpaw's real physical identity while communicating its youthful appearance.
+Its character design must preserve the real Pawpaw's physical identity while translating it into cozy, expressive pixel art.
 
-Pawpaw should feel like a real kitten living on the user's desktop: curious, sleepy, playful, gentle, and occasionally mischievous.
+Pawpaw should look like a real little kitten living on the user's Mac.
 
-**Preserve the real kitten's identity first. Apply pixel-art stylization second. Animation must adapt to the character model, never the other way around.**
+It should be curious, playful, sleepy, affectionate, and occasionally mischievous.
+
+The folded ears, round face, and large warm eyes are essential recognition features.
+
+**Never redesign Pawpaw to fit an animation. Adapt the animation to Pawpaw.**
+
+This document is the primary visual source of truth for Pawpaw Desktop Companion, Version 2.0.
