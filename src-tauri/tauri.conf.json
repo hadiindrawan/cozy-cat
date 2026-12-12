@@ -35,6 +35,9 @@
     "targets": [
       "dmg",
       "nsis"
-    ]
+    ],
+    "macOS": {
+      "minimumSystemVersion": "13.0"
+    }
   }
 }

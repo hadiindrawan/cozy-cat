@@ -4,7 +4,7 @@
 
 **Blocked by:** 01: Launch transparent Pawpaw window on macOS across Spaces
 
-**Status:** ready-for-agent
+**Status:** ready-for-human
 
 - [x] The typing-window state machine is decoupled behind a thin sampler seam and covered by Rust unit tests verifying key-activity activation, 3-second inactivity timeout, window extension on continued typing without duplicate emissions, and silent degradation when sampling returns unavailable/denied.
 - [ ] Typing in another macOS application switches Pawpaw to the typing animation within ~150 ms and returns Pawpaw to idle 3 seconds after typing stops.
