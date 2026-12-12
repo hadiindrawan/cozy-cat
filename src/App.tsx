@@ -116,7 +116,7 @@ export default function App() {
     const start = pointer.current;
     if (!start || start.dragging || Math.hypot(event.screenX - start.x, event.screenY - start.y) < DRAG_DISTANCE) return;
     start.dragging = true;
-    drag.current = { detect: createShakeDetector(), dizzy: false, end: window.setTimeout(endDrag, 1000) };
+    drag.current = { detect: createShakeDetector(window.devicePixelRatio || 1), dizzy: false, end: window.setTimeout(endDrag, 1000) };
     void appWindow.startDragging().catch((error) => console.error('Pawpaw could not move:', error));
   }
 
