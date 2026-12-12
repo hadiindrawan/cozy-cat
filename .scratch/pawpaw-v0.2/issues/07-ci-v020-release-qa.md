@@ -6,8 +6,8 @@
 
 **Status:** ready-for-agent
 
-- [ ] GitHub Actions workflow runs typecheck, frontend tests, `cargo test`, and builds both the macOS Universal `.dmg` and Windows x64 NSIS `-setup.exe` bundles.
-- [ ] Version is bumped to `0.2.0` consistently across frontend and backend manifests.
-- [ ] README documents tray/menu bar controls, sleep/wake, petting, feeding, teasing, cursor curiosity, launch at login, and updated privacy notes for both macOS and Windows.
-- [ ] Full local automated test suite passes with zero warnings or errors.
-- [ ] Local Universal macOS `.dmg` builds cleanly (`x86_64` + `arm64`, `minimumSystemVersion: 13.0`), passes native and Rosetta 2 smoke launches, and QA results are recorded in the feature directory.
+- [x] GitHub Actions workflow runs typecheck, frontend tests, `cargo test`, and builds both the macOS Universal `.dmg` and Windows x64 NSIS `-setup.exe` bundles.
+- [x] Version is bumped to `0.2.0` consistently across frontend and backend manifests.
+- [x] README documents tray/menu bar controls, sleep/wake, petting, feeding, teasing, cursor curiosity, launch at login, and updated privacy notes for both macOS and Windows.
+- [x] Full local automated test suite passes with zero warnings or errors.
+- [x] Local Universal macOS `.dmg` builds cleanly (`x86_64` + `arm64`, `minimumSystemVersion: 13.0`), passes native and Rosetta 2 smoke launches, and QA results are recorded in the feature directory.
