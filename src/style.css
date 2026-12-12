@@ -10,10 +10,25 @@ html, body, #root { width: 100%; height: 100%; margin: 0; overflow: hidden; back
 .typing { background-image: url('/sprites/typing.png'); background-size: 384px 96px; animation: typing-frames .48s steps(4) infinite; transform: none; }
 .dizzy { background-image: url('/sprites/dizzy.png'); background-size: 384px 96px; animation: dizzy-frames .6s steps(4) infinite; transform: none; }
 .click { background-image: url('/sprites/click.png'); background-size: 384px 96px; animation: click-frames .56s steps(4) 1 forwards; }
+.sleeping { background-image: url('/sprites/sleeping.png'); background-size: 384px 96px; animation: sleeping-frames 1.6s steps(4) infinite; }
+.waking { background-image: url('/sprites/waking.png'); background-size: 384px 96px; animation: waking-frames .72s steps(4) 1 forwards; }
+.petting { background-image: url('/sprites/petting.png'); background-size: 384px 96px; animation: petting-frames .8s steps(4) infinite; }
+.happy { background-image: url('/sprites/happy.png'); background-size: 384px 96px; animation: happy-frames .64s steps(4) infinite; }
+.grumpy { background-image: url('/sprites/grumpy.png'); background-size: 384px 96px; animation: grumpy-frames .6s steps(4) infinite; }
 @keyframes idle-frames { to { background-position-x: -576px; } }
 @keyframes walk-frames { to { background-position-x: -768px; } }
 @keyframes typing-frames { to { background-position-x: -384px; } }
 @keyframes dizzy-frames { to { background-position-x: -384px; } }
 @keyframes click-frames { to { background-position-x: -384px; } }
+@keyframes sleeping-frames { to { background-position-x: -384px; } }
+@keyframes waking-frames { to { background-position-x: -384px; } }
+@keyframes petting-frames { to { background-position-x: -384px; } }
+@keyframes happy-frames { to { background-position-x: -384px; } }
+@keyframes grumpy-frames { to { background-position-x: -384px; } }
+.bubble { position: absolute; top: 4px; right: 8px; width: 24px; height: 24px; background-size: 24px 24px; background-repeat: no-repeat; image-rendering: pixelated; pointer-events: none; animation: bubble-float 1.6s ease-in-out infinite; }
+.bubble-zzz { background-image: url('/sprites/bubble-zzz.png'); top: 16px; right: 12px; }
+.bubble-heart { background-image: url('/sprites/bubble-heart.png'); }
+.bubble-snack { background-image: url('/sprites/bubble-snack.png'); }
+@keyframes bubble-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
 .quit { position: absolute; z-index: 1; top: 2px; right: 2px; width: 16px; height: 16px; border: 0; border-radius: 50%; background: #47372ed9; color: white; font-size: 12px; line-height: 1; cursor: pointer; opacity: 0; }
 .companion:hover .quit, .quit:focus-visible { opacity: 1; }

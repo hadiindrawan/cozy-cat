@@ -1,73 +1,102 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { listen } from '@tauri-apps/api/event';
 import { currentMonitor, getCurrentWindow, PhysicalPosition } from '@tauri-apps/api/window';
+import {
+  canStartAutonomous,
+  createBehaviorState,
+  reduceBehavior,
+  type BehaviorEvent,
+  type BehaviorState,
+} from './engine/behavior';
 import { createShakeDetector } from './shake';
 import './style.css';
 
-type Animation = 'idle' | 'walk' | 'click' | 'typing' | 'dizzy';
 const appWindow = getCurrentWindow();
 const DRAG_DISTANCE = 5;
 // Native dragging gives the page no pointer events, so a drag ends when the window stops moving.
 const DRAG_SETTLE_MS = 300;
-const DIZZY_MS = 2400;
 
 export default function App() {
-  const [animation, setAnimation] = useState<Animation>('idle');
+  const [state, setState] = useState<BehaviorState>(() => createBehaviorState());
+  const stateRef = useRef<BehaviorState>(state);
   const [direction, setDirection] = useState(1);
   const pointer = useRef<{ x: number; y: number; dragging: boolean } | null>(null);
-  const interacting = useRef(false);
   const walkVersion = useRef(0);
-  const reactionTimer = useRef<number | undefined>(undefined);
-  const typing = useRef(false);
-  const rest = (): Animation => (typing.current ? 'typing' : 'idle');
   const drag = useRef<{ detect: ReturnType<typeof createShakeDetector>; dizzy: boolean; end?: number } | null>(null);
 
-  function endDrag() {
-    const dizzy = drag.current?.dizzy;
+  const dispatch = useCallback((event: BehaviorEvent) => {
+    if (
+      event.type === 'pointerDown' ||
+      event.type === 'startDrag' ||
+      event.type === 'click' ||
+      event.type === 'pet' ||
+      event.type === 'feed' ||
+      event.type === 'tease' ||
+      (event.type === 'typing' && event.active) ||
+      (event.type === 'setPaused' && event.paused)
+    ) {
+      walkVersion.current++;
+    }
+    const next = reduceBehavior(stateRef.current, event);
+    stateRef.current = next;
+    setState(next);
+    return next;
+  }, []);
+
+  const endDrag = useCallback(() => {
+    const dizzy = drag.current?.dizzy ?? false;
     drag.current = null;
-    if (!dizzy) { interacting.current = false; return; }
-    setAnimation('dizzy');
-    reactionTimer.current = window.setTimeout(() => { interacting.current = false; setAnimation(rest()); }, DIZZY_MS);
-  }
+    dispatch({ type: 'endDrag', nowMs: performance.now(), dizzy });
+  }, [dispatch]);
+
+  useEffect(() => {
+    const reaction = state.reaction;
+    if (!reaction) return;
+    const delay = Math.max(0, reaction.expiresAt - performance.now());
+    const timer = window.setTimeout(() => {
+      dispatch({ type: 'tick', nowMs: Math.max(performance.now(), reaction.expiresAt) });
+    }, delay);
+    return () => window.clearTimeout(timer);
+  }, [state.reaction, dispatch]);
 
   useEffect(() => {
     const unlisten = appWindow.onMoved(({ payload }) => {
       const current = drag.current;
       if (!current) return;
-      if (!current.dizzy && current.detect(payload.x, payload.y, performance.now())) {
+      const nowMs = performance.now();
+      if (!current.dizzy && current.detect(payload.x, payload.y, nowMs)) {
         current.dizzy = true;
-        setAnimation('dizzy');
+        dispatch({ type: 'shake', nowMs });
       }
       window.clearTimeout(current.end);
       current.end = window.setTimeout(endDrag, DRAG_SETTLE_MS);
     });
     return () => { void unlisten.then((stop) => stop()); };
-  }, []);
+  }, [dispatch, endDrag]);
 
   useEffect(() => {
     const unlisten = listen<boolean>('typing', ({ payload }) => {
-      typing.current = payload;
-      if (payload) walkVersion.current++;
-      if (!interacting.current) setAnimation(rest());
+      dispatch({ type: 'typing', nowMs: performance.now(), active: payload });
     });
     return () => { void unlisten.then((stop) => stop()); };
-  }, []);
+  }, [dispatch]);
 
   useEffect(() => {
     let stopped = false;
     let timer: number;
-    let direction = 1;
+    let walkDirection = 1;
 
     const idle = () => {
       if (stopped) return;
-      if (interacting.current) { timer = window.setTimeout(idle, 1000); return; }
-      if (typing.current) { setAnimation('typing'); timer = window.setTimeout(idle, 1000); return; }
-      setAnimation('idle');
+      if (!canStartAutonomous(stateRef.current, performance.now())) {
+        timer = window.setTimeout(idle, 1000);
+        return;
+      }
       timer = window.setTimeout(walk, 8000);
     };
     const walk = async () => {
       if (stopped) return;
-      if (interacting.current || typing.current) {
+      if (!canStartAutonomous(stateRef.current, performance.now())) {
         timer = window.setTimeout(walk, 1000);
         return;
       }
@@ -76,46 +105,76 @@ export default function App() {
         const monitor = await currentMonitor();
         const position = await appWindow.outerPosition();
         const size = await appWindow.outerSize();
-        if (stopped || interacting.current || version !== walkVersion.current) return idle();
+        if (
+          stopped ||
+          version !== walkVersion.current ||
+          !canStartAutonomous(stateRef.current, performance.now())
+        ) {
+          return idle();
+        }
         if (!monitor) return idle();
         const min = monitor.position.x;
         const max = min + monitor.size.width - size.width;
-        if (position.x + direction * 80 * monitor.scaleFactor < min || position.x + direction * 80 * monitor.scaleFactor > max) direction *= -1;
-        setDirection(direction);
-        setAnimation('walk');
+        if (
+          position.x + walkDirection * 80 * monitor.scaleFactor < min ||
+          position.x + walkDirection * 80 * monitor.scaleFactor > max
+        ) {
+          walkDirection *= -1;
+        }
+        setDirection(walkDirection);
+        const started = dispatch({
+          type: 'startWalk',
+          nowMs: performance.now(),
+          mode: 'autonomous',
+        });
+        if (started.walking !== 'autonomous') return idle();
         let x = position.x;
-        for (let i = 0; i < 40 && !stopped && !interacting.current && version === walkVersion.current; i++) {
-          x = Math.max(min, Math.min(max, x + direction * 2 * monitor.scaleFactor));
+        for (
+          let i = 0;
+          i < 40 &&
+          !stopped &&
+          version === walkVersion.current &&
+          stateRef.current.walking === 'autonomous';
+          i++
+        ) {
+          x = Math.max(min, Math.min(max, x + walkDirection * 2 * monitor.scaleFactor));
           await appWindow.setPosition(new PhysicalPosition(Math.round(x), position.y));
           await new Promise((resolve) => window.setTimeout(resolve, 50));
         }
       } catch (error) {
         console.error('Pawpaw could not walk:', error);
       }
-      if (!stopped && !interacting.current) idle();
+      if (stateRef.current.walking === 'autonomous') {
+        dispatch({ type: 'endWalk', nowMs: performance.now() });
+      }
+      if (!stopped && canStartAutonomous(stateRef.current, performance.now())) idle();
       else if (!stopped) timer = window.setTimeout(idle, 1000);
     };
     idle();
     return () => { stopped = true; window.clearTimeout(timer); };
-  }, []);
+  }, [dispatch]);
 
-  useEffect(() => () => window.clearTimeout(reactionTimer.current), []);
+  useEffect(() => () => window.clearTimeout(drag.current?.end), []);
 
   function onPointerDown(event: React.PointerEvent) {
     if (event.button !== 0) return;
     event.currentTarget.setPointerCapture(event.pointerId);
+    const nowMs = performance.now();
     pointer.current = { x: event.screenX, y: event.screenY, dragging: false };
-    if (drag.current) { window.clearTimeout(drag.current.end); drag.current = null; }
-    interacting.current = true;
-    walkVersion.current++;
-    window.clearTimeout(reactionTimer.current);
-    setAnimation(rest());
+    if (drag.current) {
+      window.clearTimeout(drag.current.end);
+      const wasDizzy = drag.current.dizzy;
+      drag.current = null;
+      dispatch({ type: 'endDrag', nowMs, dizzy: wasDizzy });
+    }
+    dispatch({ type: 'pointerDown', nowMs });
   }
 
   function onPointerMove(event: React.PointerEvent) {
     const start = pointer.current;
     if (!start || start.dragging || Math.hypot(event.screenX - start.x, event.screenY - start.y) < DRAG_DISTANCE) return;
     start.dragging = true;
+    dispatch({ type: 'startDrag', nowMs: performance.now() });
     drag.current = { detect: createShakeDetector(window.devicePixelRatio || 1), dizzy: false, end: window.setTimeout(endDrag, 1000) };
     void appWindow.startDragging().catch((error) => console.error('Pawpaw could not move:', error));
   }
@@ -123,24 +182,35 @@ export default function App() {
   function onPointerUp() {
     const start = pointer.current;
     pointer.current = null;
-    if (!start) { interacting.current = false; return; }
+    const nowMs = performance.now();
+    if (!start) {
+      dispatch({ type: 'pointerCancel', nowMs });
+      return;
+    }
     if (start.dragging) return; // endDrag settles the drag
-    setAnimation('click');
-    reactionTimer.current = window.setTimeout(() => { interacting.current = false; setAnimation(rest()); }, 560);
+    dispatch({ type: 'click', nowMs });
   }
 
   function cancelPointer() {
     pointer.current = null;
-    if (!drag.current) interacting.current = false;
+    if (!drag.current) {
+      dispatch({ type: 'pointerCancel', nowMs: performance.now() });
+    }
   }
 
   return (
     <main className="companion">
       <button className="quit" type="button" onClick={() => void appWindow.close()} aria-label="Quit Pawpaw" title="Quit Pawpaw">×</button>
-      <div className={`sprite ${animation}`} style={{ '--direction': direction } as React.CSSProperties}
+      <div className={`sprite ${state.animation}`} style={{ '--direction': direction } as React.CSSProperties}
         role="button" tabIndex={0} aria-label="Pawpaw, click to interact or drag to move"
         onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={cancelPointer} onLostPointerCapture={() => { if (pointer.current) cancelPointer(); }}
-        onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); interacting.current = true; walkVersion.current++; setAnimation('click'); window.clearTimeout(reactionTimer.current); reactionTimer.current = window.setTimeout(() => { interacting.current = false; setAnimation(rest()); }, 560); } }} />
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            dispatch({ type: 'click', nowMs: performance.now() });
+          }
+        }} />
+      {state.bubble && <div className={`bubble bubble-${state.bubble}`} aria-hidden="true" />}
     </main>
   );
 }
