@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { currentMonitor, getCurrentWindow, PhysicalPosition } from '@tauri-apps/api/window';
 import {
@@ -22,6 +23,7 @@ export default function App() {
   const [direction, setDirection] = useState(1);
   const pointer = useRef<{ x: number; y: number; dragging: boolean } | null>(null);
   const walkVersion = useRef(0);
+  const pausedEventSeen = useRef(false);
   const drag = useRef<{ detect: ReturnType<typeof createShakeDetector>; dizzy: boolean; end?: number } | null>(null);
 
   const dispatch = useCallback((event: BehaviorEvent) => {
@@ -47,6 +49,7 @@ export default function App() {
     const dizzy = drag.current?.dizzy ?? false;
     drag.current = null;
     dispatch({ type: 'endDrag', nowMs: performance.now(), dizzy });
+    void invoke('save_window_position').catch(() => {});
   }, [dispatch]);
 
   useEffect(() => {
@@ -82,7 +85,23 @@ export default function App() {
   }, [dispatch]);
 
   useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const initial = await invoke<{ paused?: boolean }>('get_initial_state');
+        if (!cancelled && !pausedEventSeen.current && initial?.paused) {
+          dispatch({ type: 'setPaused', paused: true, nowMs: performance.now() });
+        }
+      } catch {
+        // Degrade cleanly when running outside Tauri or under mocks without get_initial_state.
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [dispatch]);
+
+  useEffect(() => {
     const unlisten = listen<boolean>('paused', ({ payload }) => {
+      pausedEventSeen.current = true;
       dispatch({ type: 'setPaused', paused: payload, nowMs: performance.now() });
     });
     return () => { void unlisten.then((stop) => stop()); };

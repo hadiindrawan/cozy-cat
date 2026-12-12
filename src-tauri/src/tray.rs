@@ -74,18 +74,11 @@ fn load_tray_icon(app: &App) -> Option<Image<'static>> {
         .or_else(|| app.default_window_icon().cloned().map(|img| img.to_owned()))
 }
 
-pub fn setup(app: &App) -> tauri::Result<()> {
-    let initial_hidden = app
-        .get_webview_window("main")
-        .and_then(|window| window.is_visible().ok())
-        .map(|visible| !visible)
-        .unwrap_or(false);
-    let initial_autostart = app.autolaunch().is_enabled().unwrap_or(false);
-
+pub fn setup(app: &App, initial: TrayStatus) -> tauri::Result<()> {
     let toggle_visibility = MenuItem::with_id(
         app,
         ID_TOGGLE_VISIBILITY,
-        visibility_label(initial_hidden),
+        visibility_label(initial.hidden),
         true,
         None::<&str>,
     )?;
@@ -95,7 +88,7 @@ pub fn setup(app: &App) -> tauri::Result<()> {
         ID_PAUSE,
         "Pause Autonomous Behavior",
         true,
-        false,
+        initial.paused,
         None::<&str>,
     )?;
     let autostart = CheckMenuItem::with_id(
@@ -103,7 +96,7 @@ pub fn setup(app: &App) -> tauri::Result<()> {
         ID_AUTOSTART,
         "Launch at Login",
         true,
-        initial_autostart,
+        initial.launch_at_login,
         None::<&str>,
     )?;
     let separator = PredefinedMenuItem::separator(app)?;
@@ -115,11 +108,7 @@ pub fn setup(app: &App) -> tauri::Result<()> {
     )?;
 
     app.manage(TrayState {
-        status: Mutex::new(TrayStatus {
-            paused: false,
-            hidden: initial_hidden,
-            launch_at_login: initial_autostart,
-        }),
+        status: Mutex::new(initial),
         toggle_visibility,
         pause,
         autostart,
@@ -158,6 +147,9 @@ fn handle_menu_event(app: &AppHandle, event: tauri::menu::MenuEvent) {
                 }
             }
             state.set_hidden(next_hidden);
+            if let Some(store) = app.try_state::<crate::persistence::PersistenceStore>() {
+                store.update_and_save(|persisted| persisted.hidden = next_hidden);
+            }
         }
         ID_FEED => {
             let _ = app.emit("feed", ());
@@ -167,6 +159,9 @@ fn handle_menu_event(app: &AppHandle, event: tauri::menu::MenuEvent) {
             let next_paused = !state.status().paused;
             state.set_paused(next_paused);
             let _ = app.emit("paused", next_paused);
+            if let Some(store) = app.try_state::<crate::persistence::PersistenceStore>() {
+                store.update_and_save(|persisted| persisted.paused = next_paused);
+            }
         }
         ID_AUTOSTART => {
             let state = app.state::<TrayState>();
@@ -187,6 +182,9 @@ fn handle_menu_event(app: &AppHandle, event: tauri::menu::MenuEvent) {
                 }
             });
             state.set_launch_at_login(actual);
+            if let Some(store) = app.try_state::<crate::persistence::PersistenceStore>() {
+                store.update_and_save(|persisted| persisted.launch_at_login = actual);
+            }
         }
         ID_QUIT => {
             app.exit(0);

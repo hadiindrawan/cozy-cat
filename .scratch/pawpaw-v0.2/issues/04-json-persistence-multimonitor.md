@@ -6,8 +6,8 @@
 
 **Status:** ready-for-agent
 
-- [ ] Dragging Pawpaw to a new spot persists its position for the active monitor after the drag settles (without writing on every frame during drag or walk).
-- [ ] Paused, hidden, and launch-at-login preferences persist across restarts and sync with tray menu checkmarks on startup.
-- [ ] If the saved monitor is disconnected or coordinates fall outside all active displays on launch, Pawpaw opens safely near the bottom-right of the primary monitor while preserving saved entries for disconnected monitors.
-- [ ] Missing or corrupted JSON state files recover silently to safe defaults without crashing.
-- [ ] Rust unit tests cover JSON round-trip persistence, corrupt-file recovery, per-monitor position preservation, and off-screen/disconnected-monitor fallback geometry.
+- [x] Dragging Pawpaw to a new spot persists its position for the active monitor after the drag settles (without writing on every frame during drag or walk).
+- [x] Paused, hidden, and launch-at-login preferences persist across restarts and sync with tray menu checkmarks on startup.
+- [x] If the saved monitor is disconnected or coordinates fall outside all active displays on launch, Pawpaw opens safely near the bottom-right of the primary monitor while preserving saved entries for disconnected monitors.
+- [x] Missing or corrupted JSON state files recover silently to safe defaults without crashing.
+- [x] Rust unit tests cover JSON round-trip persistence, corrupt-file recovery, per-monitor position preservation, and off-screen/disconnected-monitor fallback geometry.
