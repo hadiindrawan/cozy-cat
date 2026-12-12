@@ -1,6 +1,6 @@
 [package]
 name = "pawpaw"
-version = "0.1.0"
+version = "0.1.1"
 description = "A cozy desktop cat"
 authors = ["Pawpaw"]
 edition = "2021"
