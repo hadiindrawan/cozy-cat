@@ -4,7 +4,7 @@
 
 - **Artifact:** `src-tauri/target/universal-apple-darwin/release/bundle/dmg/Pawpaw_0.2.0_universal.dmg`
 - **Size:** `6,761,409` bytes (`6.45 MiB`)
-- **SHA-256:** `e81ad2b036848a0f8d80748b1390719915a8b3ab3ad508128867b333e9a2e6f8`
+- **SHA-256:** `d8dfaa66b4b0322ea4f7ada3e7889b50a99fda704e962a34b5dcd0451d67189a`
 - **Bundle metadata (`Pawpaw.app/Contents/Info.plist`):** `CFBundleShortVersionString = 0.2.0`, `CFBundleVersion = 0.2.0`, `LSMinimumSystemVersion = 13.0`
 - **Universal binary (`lipo -info` on `Pawpaw.app/Contents/MacOS/pawpaw`):** `x86_64 arm64` (2-architecture universal Mach-O binary)
 

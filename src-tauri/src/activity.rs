@@ -132,6 +132,14 @@ impl<S: FnMut(Instant) -> ActivitySample> ActivityMonitor<S> {
             sleep: self.idle_sleep.step(sample.idle_duration),
         }
     }
+
+    fn is_typing(&self) -> bool {
+        self.typing.typing
+    }
+
+    fn is_sleeping(&self) -> bool {
+        self.idle_sleep.asleep_emitted
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, serde::Serialize)]
@@ -490,6 +498,13 @@ pub(crate) fn spawn_activity_monitor(app: tauri::AppHandle) {
             }
             if events.sleep {
                 let _ = app.emit("sleep", ());
+            }
+
+            let paused = app
+                .try_state::<crate::tray::TrayState>()
+                .is_some_and(|state| state.status().paused);
+            if paused || monitor.is_typing() || monitor.is_sleeping() {
+                continue;
             }
 
             let (cursor_logical, window_center_logical) =

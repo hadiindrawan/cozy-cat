@@ -128,6 +128,12 @@ pub fn setup(app: &App, initial: TrayStatus) -> tauri::Result<()> {
     Ok(())
 }
 
+fn persist_state(app: &AppHandle, update: impl FnOnce(&mut crate::persistence::PersistedState)) {
+    if let Some(store) = app.try_state::<crate::persistence::PersistenceStore>() {
+        store.update_and_save(update);
+    }
+}
+
 fn handle_menu_event(app: &AppHandle, event: tauri::menu::MenuEvent) {
     match event.id().as_ref() {
         ID_TOGGLE_VISIBILITY => {
@@ -147,9 +153,7 @@ fn handle_menu_event(app: &AppHandle, event: tauri::menu::MenuEvent) {
                 }
             }
             state.set_hidden(next_hidden);
-            if let Some(store) = app.try_state::<crate::persistence::PersistenceStore>() {
-                store.update_and_save(|persisted| persisted.hidden = next_hidden);
-            }
+            persist_state(app, |persisted| persisted.hidden = next_hidden);
         }
         ID_FEED => {
             let _ = app.emit("feed", ());
@@ -159,9 +163,7 @@ fn handle_menu_event(app: &AppHandle, event: tauri::menu::MenuEvent) {
             let next_paused = !state.status().paused;
             state.set_paused(next_paused);
             let _ = app.emit("paused", next_paused);
-            if let Some(store) = app.try_state::<crate::persistence::PersistenceStore>() {
-                store.update_and_save(|persisted| persisted.paused = next_paused);
-            }
+            persist_state(app, |persisted| persisted.paused = next_paused);
         }
         ID_AUTOSTART => {
             let state = app.state::<TrayState>();
@@ -182,9 +184,7 @@ fn handle_menu_event(app: &AppHandle, event: tauri::menu::MenuEvent) {
                 }
             });
             state.set_launch_at_login(actual);
-            if let Some(store) = app.try_state::<crate::persistence::PersistenceStore>() {
-                store.update_and_save(|persisted| persisted.launch_at_login = actual);
-            }
+            persist_state(app, |persisted| persisted.launch_at_login = actual);
         }
         ID_QUIT => {
             app.exit(0);

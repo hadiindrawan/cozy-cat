@@ -449,50 +449,48 @@ async function runSuiteForDpr(cdp, viteUrl, dpr) {
 
   await cdp.eval("window.__PAWPAP_EMIT__('paused', false);");
 
-  // 9. Idle sleep/wake cycle on DPR 2
-  if (dpr === 2) {
-    await cdp.eval("window.__PAWPAP_EMIT__('sleep');");
-    await cdp.waitFor("document.querySelector('.sprite').classList.contains('sleeping')", 1000);
-    assert.ok(
-      await cdp.eval("Boolean(document.querySelector('.bubble.bubble-zzz'))"),
-      'emitting sleep when unpaused shows .bubble-zzz',
-    );
+  // 9. Idle sleep/wake cycle on DPR ${dpr} (including native drag without pointerup)
+  await cdp.eval("window.__PAWPAP_EMIT__('sleep');");
+  await cdp.waitFor("document.querySelector('.sprite').classList.contains('sleeping')", 1000);
+  assert.ok(
+    await cdp.eval("Boolean(document.querySelector('.bubble.bubble-zzz'))"),
+    `DPR ${dpr}: emitting sleep when unpaused shows .bubble-zzz`,
+  );
 
-    await cdp.click(48, 48);
-    await cdp.waitFor("document.querySelector('.sprite').classList.contains('waking')", 1000);
-    assert.equal(await cdp.eval("document.querySelector('.bubble')"), null, 'zzz bubble clears while waking from click');
-    await cdp.waitFor("document.querySelector('.sprite').classList.contains('idle')", 1500);
+  await cdp.click(48, 48);
+  await cdp.waitFor("document.querySelector('.sprite').classList.contains('waking')", 1000);
+  assert.equal(await cdp.eval("document.querySelector('.bubble')"), null, `DPR ${dpr}: zzz bubble clears while waking from click`);
+  await cdp.waitFor("document.querySelector('.sprite').classList.contains('idle')", 1500);
 
-    await cdp.eval("window.__PAWPAP_EMIT__('sleep');");
-    await cdp.waitFor("document.querySelector('.sprite').classList.contains('sleeping')", 1000);
-    await cdp.eval("window.__PAWPAP_EMIT__('typing', true);");
-    await cdp.waitFor("document.querySelector('.sprite').classList.contains('waking')", 1000);
-    await cdp.waitFor("document.querySelector('.sprite').classList.contains('typing')", 1500);
-    await cdp.eval("window.__PAWPAP_EMIT__('typing', false);");
-    await cdp.waitFor("document.querySelector('.sprite').classList.contains('idle')", 1000);
+  await cdp.eval("window.__PAWPAP_EMIT__('sleep');");
+  await cdp.waitFor("document.querySelector('.sprite').classList.contains('sleeping')", 1000);
+  await cdp.eval("window.__PAWPAP_EMIT__('typing', true);");
+  await cdp.waitFor("document.querySelector('.sprite').classList.contains('waking')", 1000);
+  await cdp.waitFor("document.querySelector('.sprite').classList.contains('typing')", 1500);
+  await cdp.eval("window.__PAWPAP_EMIT__('typing', false);");
+  await cdp.waitFor("document.querySelector('.sprite').classList.contains('idle')", 1000);
 
-    await cdp.eval("window.__PAWPAP_EMIT__('sleep');");
-    await cdp.waitFor("document.querySelector('.sprite').classList.contains('sleeping')", 1000);
-    await cdp.mouseMove(48, 48);
-    await cdp.mouseDown(48, 48);
-    await cdp.mouseMove(68, 48, 1);
-    const dragClasses = await cdp.eval("document.querySelector('.sprite').className");
-    assert.doesNotMatch(dragClasses, /\bsleeping\b/, 'dragging immediately exits .sleeping');
-    assert.doesNotMatch(dragClasses, /\bwaking\b/, 'dragging while sleeping skips .waking');
-    assert.match(dragClasses, /\bidle\b/, 'dragging while sleeping enters .idle immediately');
-    assert.equal(await cdp.eval("document.querySelector('.bubble')"), null, 'zzz bubble clears immediately on drag');
-    await cdp.mouseUp(68, 48);
-    await sleep(1050);
+  await cdp.eval("window.__PAWPAP_EMIT__('sleep');");
+  await cdp.waitFor("document.querySelector('.sprite').classList.contains('sleeping')", 1000);
+  await cdp.mouseMove(48, 48);
+  await cdp.mouseDown(48, 48);
+  await cdp.mouseMove(68, 48, 1);
+  const dragClasses = await cdp.eval("document.querySelector('.sprite').className");
+  assert.doesNotMatch(dragClasses, /\bsleeping\b/, `DPR ${dpr}: dragging immediately exits .sleeping`);
+  assert.doesNotMatch(dragClasses, /\bwaking\b/, `DPR ${dpr}: dragging while sleeping skips .waking`);
+  assert.match(dragClasses, /\bidle\b/, `DPR ${dpr}: dragging while sleeping enters .idle immediately`);
+  assert.equal(await cdp.eval("document.querySelector('.bubble')"), null, `DPR ${dpr}: zzz bubble clears immediately on drag`);
+  await cdp.mouseUp(68, 48);
+  await sleep(1050);
 
-    await cdp.eval("window.__PAWPAP_EMIT__('paused', true);");
-    await cdp.eval("window.__PAWPAP_EMIT__('sleep');");
-    await sleep(100);
-    const pausedClasses = await cdp.eval("document.querySelector('.sprite').className");
-    assert.match(pausedClasses, /\bidle\b/, 'paused Pawpaw stays .idle when sleep is emitted');
-    assert.doesNotMatch(pausedClasses, /\bsleeping\b/, 'paused Pawpaw does not enter .sleeping');
-    assert.equal(await cdp.eval("document.querySelector('.bubble.bubble-zzz')"), null, 'paused Pawpaw has no .bubble-zzz');
-    await cdp.eval("window.__PAWPAP_EMIT__('paused', false);");
-  }
+  await cdp.eval("window.__PAWPAP_EMIT__('paused', true);");
+  await cdp.eval("window.__PAWPAP_EMIT__('sleep');");
+  await sleep(100);
+  const pausedClasses = await cdp.eval("document.querySelector('.sprite').className");
+  assert.match(pausedClasses, /\bidle\b/, `DPR ${dpr}: paused Pawpaw stays .idle when sleep is emitted`);
+  assert.doesNotMatch(pausedClasses, /\bsleeping\b/, `DPR ${dpr}: paused Pawpaw does not enter .sleeping`);
+  assert.equal(await cdp.eval("document.querySelector('.bubble.bubble-zzz')"), null, `DPR ${dpr}: paused Pawpaw has no .bubble-zzz`);
+  await cdp.eval("window.__PAWPAP_EMIT__('paused', false);");
 
   // 10. Playful interactions at DPR ${dpr}: hover-rub petting, rapid-click teasing, and cursor curiosity
   // 10a. Hover-rub over lower half (y = 72) must NOT trigger petting

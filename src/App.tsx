@@ -38,19 +38,11 @@ export default function App() {
   const drag = useRef<{ detect: ReturnType<typeof createShakeDetector>; dizzy: boolean; end?: number } | null>(null);
 
   const dispatch = useCallback((event: BehaviorEvent) => {
-    if (
-      event.type === 'pointerDown' ||
-      event.type === 'startDrag' ||
-      event.type === 'click' ||
-      event.type === 'pet' ||
-      event.type === 'feed' ||
-      event.type === 'tease' ||
-      (event.type === 'typing' && event.active) ||
-      (event.type === 'setPaused' && event.paused)
-    ) {
+    const prev = stateRef.current;
+    const next = reduceBehavior(prev, event);
+    if (prev.walking && !next.walking) {
       walkVersion.current++;
     }
-    const next = reduceBehavior(stateRef.current, event);
     stateRef.current = next;
     setState(next);
     return next;
@@ -59,6 +51,8 @@ export default function App() {
   const endDrag = useCallback(() => {
     const dizzy = drag.current?.dizzy ?? false;
     drag.current = null;
+    pointer.current = null;
+    petDetector.current.reset();
     dispatch({ type: 'endDrag', nowMs: performance.now(), dizzy });
     void invoke('save_window_position').catch(() => {});
   }, [dispatch]);

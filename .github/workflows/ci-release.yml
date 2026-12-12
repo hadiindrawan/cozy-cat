@@ -101,3 +101,24 @@ jobs:
           name: pawpaw-windows-x64-nsis
           path: src-tauri/target/release/bundle/nsis/*-setup.exe
           if-no-files-found: error
+
+  release:
+    name: Attach Installers to GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [macos, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download release artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-artifacts
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            release-artifacts/pawpaw-macos-universal-dmg/*.dmg
+            release-artifacts/pawpaw-windows-x64-nsis/*-setup.exe
