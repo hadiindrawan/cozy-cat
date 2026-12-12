@@ -100,7 +100,7 @@ fn main() {
             };
             app.manage(persistence::PersistenceStore::new(state_path, persisted));
             tray::setup(app, initial_tray)?;
-            activity::spawn_typing_monitor(app.handle().clone());
+            activity::spawn_activity_monitor(app.handle().clone());
             Ok(())
         })
         .run(tauri::generate_context!())

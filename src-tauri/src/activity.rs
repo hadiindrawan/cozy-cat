@@ -4,6 +4,7 @@ use tauri::Emitter;
 
 // Plan 6.2: typing means keyboard activity within the last 3 seconds.
 const TYPING_WINDOW: Duration = Duration::from_secs(3);
+const IDLE_SLEEP_THRESHOLD: Duration = Duration::from_secs(300);
 const POLL: Duration = Duration::from_millis(150);
 
 /// Tracks whether keyboard activity occurred within `TYPING_WINDOW` and emits
@@ -45,24 +46,100 @@ impl TypingState {
     }
 }
 
-/// Couples a platform activity sampler closure to `TypingState`.
-struct TypingMonitor<S> {
-    sampler: S,
-    state: TypingState,
+/// Tracks OS-wide idle duration against `threshold` and emits a one-shot
+/// sleep signal (`true`) when crossing the threshold.
+///
+/// Casual input below `threshold` resets internal tracking without emitting
+/// any wake event so external mouse movement never wakes a sleeping Pawpaw.
+struct IdleSleepState {
+    threshold: Duration,
+    asleep_emitted: bool,
 }
 
-impl<S: FnMut(Instant) -> Option<bool>> TypingMonitor<S> {
-    fn new(sampler: S) -> Self {
+impl IdleSleepState {
+    fn new(threshold: Duration) -> Self {
         Self {
-            sampler,
-            state: TypingState::new(TYPING_WINDOW),
+            threshold,
+            asleep_emitted: false,
         }
     }
 
-    fn poll_at(&mut self, now: Instant) -> Option<bool> {
-        let sample = (self.sampler)(now);
-        self.state.step(sample, now)
+    /// Advances idle sleep tracking from an OS-wide idle duration sample:
+    /// - `Some(d)` with `d >= threshold`: returns `true` once until idle drops below threshold.
+    /// - `Some(d)` with `d < threshold`: resets `asleep_emitted = false` and returns `false`.
+    /// - `None`: OS probe unavailable (degrades silently, returns `false`).
+    fn step(&mut self, idle_duration: Option<Duration>) -> bool {
+        let Some(idle) = idle_duration else {
+            return false;
+        };
+        if idle >= self.threshold {
+            if !self.asleep_emitted {
+                self.asleep_emitted = true;
+                return true;
+            }
+            return false;
+        }
+        self.asleep_emitted = false;
+        false
     }
+}
+
+struct ActivitySample {
+    typing: Option<bool>,
+    idle_duration: Option<Duration>,
+}
+
+struct ActivityEvents {
+    typing: Option<bool>,
+    sleep: bool,
+}
+
+/// Couples a platform activity sampler closure to `TypingState` and `IdleSleepState`.
+struct ActivityMonitor<S> {
+    sampler: S,
+    typing: TypingState,
+    idle_sleep: IdleSleepState,
+}
+
+impl<S: FnMut(Instant) -> ActivitySample> ActivityMonitor<S> {
+    fn new(sampler: S) -> Self {
+        Self::with_thresholds(sampler, TYPING_WINDOW, IDLE_SLEEP_THRESHOLD)
+    }
+
+    fn with_thresholds(
+        sampler: S,
+        typing_window: Duration,
+        idle_sleep_threshold: Duration,
+    ) -> Self {
+        Self {
+            sampler,
+            typing: TypingState::new(typing_window),
+            idle_sleep: IdleSleepState::new(idle_sleep_threshold),
+        }
+    }
+
+    fn poll_at(&mut self, now: Instant) -> ActivityEvents {
+        let sample = (self.sampler)(now);
+        ActivityEvents {
+            typing: self.typing.step(sample.typing, now),
+            sleep: self.idle_sleep.step(sample.idle_duration),
+        }
+    }
+}
+
+#[cfg(windows)]
+fn last_input_time() -> Option<u32> {
+    use windows_sys::Win32::UI::Input::KeyboardAndMouse::{GetLastInputInfo, LASTINPUTINFO};
+    let mut info = LASTINPUTINFO {
+        cbSize: std::mem::size_of::<LASTINPUTINFO>() as u32,
+        dwTime: 0,
+    };
+    unsafe {
+        if GetLastInputInfo(&mut info) == 0 {
+            return None;
+        }
+    }
+    Some(info.dwTime)
 }
 
 /// Input that is neither a cursor move nor a mouse button press counts as a key press.
@@ -76,35 +153,54 @@ struct KeyboardActivity {
 
 #[cfg(windows)]
 impl KeyboardActivity {
-    fn sample() -> Option<(u32, (i32, i32), bool)> {
+    fn sample_cursor_and_buttons() -> Option<((i32, i32), bool)> {
         use windows_sys::Win32::Foundation::POINT;
         use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
-            GetAsyncKeyState, GetLastInputInfo, LASTINPUTINFO, VK_LBUTTON, VK_MBUTTON, VK_RBUTTON,
+            GetAsyncKeyState, VK_LBUTTON, VK_MBUTTON, VK_RBUTTON,
         };
         use windows_sys::Win32::UI::WindowsAndMessaging::GetCursorPos;
-        let mut info = LASTINPUTINFO { cbSize: std::mem::size_of::<LASTINPUTINFO>() as u32, dwTime: 0 };
         let mut cursor = POINT { x: 0, y: 0 };
         unsafe {
-            if GetLastInputInfo(&mut info) == 0 || GetCursorPos(&mut cursor) == 0 {
+            if GetCursorPos(&mut cursor) == 0 {
                 return None;
             }
-            let buttons = [VK_LBUTTON, VK_RBUTTON, VK_MBUTTON].iter().any(|&b| GetAsyncKeyState(b as i32) < 0);
-            Some((info.dwTime, (cursor.x, cursor.y), buttons))
+            let buttons = [VK_LBUTTON, VK_RBUTTON, VK_MBUTTON]
+                .iter()
+                .any(|&b| GetAsyncKeyState(b as i32) < 0);
+            Some(((cursor.x, cursor.y), buttons))
         }
     }
 
     fn new() -> Self {
-        let (last_input, cursor, _) = Self::sample().unwrap_or((0, (0, 0), false));
+        let last_input = last_input_time().unwrap_or(0);
+        let cursor = Self::sample_cursor_and_buttons()
+            .map(|(pos, _)| pos)
+            .unwrap_or((0, 0));
         Self { last_input, cursor }
     }
 
-    /// True when a key was pressed since the previous call.
-    fn key_pressed(&mut self) -> bool {
-        let Some((last_input, cursor, buttons)) = Self::sample() else { return false };
-        let pressed = last_input != self.last_input && cursor == self.cursor && !buttons;
-        self.last_input = last_input;
-        self.cursor = cursor;
-        pressed
+    fn sample_activity(&mut self) -> ActivitySample {
+        use windows_sys::Win32::System::SystemInformation::GetTickCount;
+        let Some(last_input) = last_input_time() else {
+            return ActivitySample {
+                typing: None,
+                idle_duration: None,
+            };
+        };
+        let elapsed_ms = unsafe { GetTickCount() }.wrapping_sub(last_input);
+        let idle_duration = Some(Duration::from_millis(u64::from(elapsed_ms)));
+
+        let typing = Self::sample_cursor_and_buttons().map(|(cursor, buttons)| {
+            let pressed = last_input != self.last_input && cursor == self.cursor && !buttons;
+            self.last_input = last_input;
+            self.cursor = cursor;
+            pressed
+        });
+
+        ActivitySample {
+            typing,
+            idle_duration,
+        }
     }
 }
 
@@ -115,6 +211,7 @@ mod macos_activity {
     pub(super) const CG_EVENT_SOURCE_STATE_HID_SYSTEM_STATE: i32 = 1;
     pub(super) const CG_EVENT_KEY_DOWN: u32 = 10;
     pub(super) const CG_EVENT_FLAGS_CHANGED: u32 = 12;
+    pub(super) const CG_ANY_INPUT_EVENT_TYPE: u32 = !0u32;
 
     // 1e9s (~31.7 years) filters out uninitialized/sentinel timings; 15ms absorbs
     // minor clock skew between Quartz HID timestamps and Instant::now().
@@ -141,6 +238,16 @@ mod macos_activity {
         } else {
             None
         }
+    }
+
+    pub(super) fn idle_duration_with_probe<F: FnMut(u32) -> f64>(
+        mut probe: F,
+    ) -> Option<std::time::Duration> {
+        valid_elapsed(probe(CG_ANY_INPUT_EVENT_TYPE)).map(std::time::Duration::from_secs_f64)
+    }
+
+    pub(super) fn idle_duration() -> Option<std::time::Duration> {
+        idle_duration_with_probe(probe_seconds_since)
     }
 
     pub(super) fn event_occurred(prev: Option<f64>, cur: Option<f64>, dt: f64) -> bool {
@@ -203,25 +310,32 @@ mod macos_activity {
     }
 }
 
-pub(crate) fn spawn_typing_monitor(app: tauri::AppHandle) {
+pub(crate) fn spawn_activity_monitor(app: tauri::AppHandle) {
     #[cfg(any(windows, target_os = "macos"))]
     std::thread::spawn(move || {
         #[cfg(windows)]
         let mut monitor = {
-            let mut keyboard = KeyboardActivity::new();
-            TypingMonitor::new(move |_| Some(keyboard.key_pressed()))
+            let mut activity = KeyboardActivity::new();
+            ActivityMonitor::new(move |_| activity.sample_activity())
         };
 
         #[cfg(target_os = "macos")]
         let mut monitor = {
             let mut keyboard = macos_activity::MacKeyboardActivity::new();
-            TypingMonitor::new(move |now| keyboard.sample_at(now))
+            ActivityMonitor::new(move |now| ActivitySample {
+                typing: keyboard.sample_at(now),
+                idle_duration: macos_activity::idle_duration(),
+            })
         };
 
         loop {
             std::thread::sleep(POLL);
-            if let Some(typing) = monitor.poll_at(Instant::now()) {
+            let events = monitor.poll_at(Instant::now());
+            if let Some(typing) = events.typing {
                 let _ = app.emit("typing", typing);
+            }
+            if events.sleep {
+                let _ = app.emit("sleep", ());
             }
         }
     });
@@ -315,10 +429,13 @@ mod tests {
         let t0 = Instant::now();
         let samples = [Some(false), Some(true), Some(true), Some(false), None];
         let mut idx = 0usize;
-        let mut monitor = TypingMonitor::new(|_| {
+        let mut monitor = ActivityMonitor::new(|_| {
             let out = samples.get(idx).copied().unwrap_or(None);
             idx += 1;
-            out
+            ActivitySample {
+                typing: out,
+                idle_duration: None,
+            }
         });
 
         let mut emitted = Vec::new();
@@ -330,9 +447,11 @@ mod tests {
             t0 + Duration::from_secs(5),
         ];
         for now in times {
-            if let Some(ev) = monitor.poll_at(now) {
+            let events = monitor.poll_at(now);
+            if let Some(ev) = events.typing {
                 emitted.push((now.duration_since(t0), ev));
             }
+            assert!(!events.sleep);
         }
 
         assert_eq!(
@@ -344,12 +463,86 @@ mod tests {
         );
     }
 
+    #[test]
+    fn idle_sleep_emits_once_at_five_minutes_without_duplicates() {
+        let mut state = IdleSleepState::new(IDLE_SLEEP_THRESHOLD);
+
+        assert!(!state.step(Some(Duration::from_secs(0))));
+        assert!(!state.step(Some(Duration::from_secs(299))));
+        assert!(state.step(Some(Duration::from_secs(300))));
+        assert!(!state.step(Some(Duration::from_secs(301))));
+        assert!(!state.step(Some(Duration::from_secs(600))));
+    }
+
+    #[test]
+    fn casual_mouse_movement_emits_no_wake_and_allows_future_sleep() {
+        let mut state = IdleSleepState::new(IDLE_SLEEP_THRESHOLD);
+
+        assert!(state.step(Some(Duration::from_secs(300))));
+        // Casual mouse movement drops idle below 5 minutes without emitting any wake event.
+        assert!(!state.step(Some(Duration::from_millis(50))));
+        assert!(!state.step(Some(Duration::from_secs(299))));
+        // A subsequent 5-minute idle after user activity emits sleep again.
+        assert!(state.step(Some(Duration::from_secs(300))));
+        assert!(!state.step(Some(Duration::from_secs(305))));
+    }
+
+    #[test]
+    fn typing_during_sleep_emits_typing_true_while_unavailable_idle_degrades_cleanly() {
+        let t0 = Instant::now();
+        let samples = [
+            ActivitySample {
+                typing: Some(false),
+                idle_duration: Some(Duration::from_secs(300)),
+            },
+            ActivitySample {
+                typing: Some(false),
+                idle_duration: None,
+            },
+            ActivitySample {
+                typing: Some(true),
+                idle_duration: None,
+            },
+            ActivitySample {
+                typing: Some(false),
+                idle_duration: Some(Duration::from_secs(300)),
+            },
+        ];
+        let mut idx = 0usize;
+        let mut monitor = ActivityMonitor::new(|_| {
+            let sample = &samples[idx];
+            idx += 1;
+            ActivitySample {
+                typing: sample.typing,
+                idle_duration: sample.idle_duration,
+            }
+        });
+
+        let ev0 = monitor.poll_at(t0);
+        assert_eq!(ev0.typing, None);
+        assert!(ev0.sleep);
+
+        let ev1 = monitor.poll_at(t0 + POLL);
+        assert_eq!(ev1.typing, None);
+        assert!(!ev1.sleep);
+
+        let ev2 = monitor.poll_at(t0 + POLL * 2);
+        assert_eq!(ev2.typing, Some(true));
+        assert!(!ev2.sleep);
+
+        // `asleep_emitted` was not cleared by `None`, so staying >= 300s still emits no duplicate.
+        let ev3 = monitor.poll_at(t0 + POLL * 3);
+        assert_eq!(ev3.typing, None);
+        assert!(!ev3.sleep);
+    }
+
     #[cfg(target_os = "macos")]
     #[test]
     fn macos_probe_validation_and_activity_detection() {
         use macos_activity::{
-            event_occurred, probe_seconds_since, valid_elapsed, MacKeyboardActivity,
-            CG_EVENT_FLAGS_CHANGED, CG_EVENT_KEY_DOWN,
+            event_occurred, idle_duration_with_probe, probe_seconds_since, valid_elapsed,
+            MacKeyboardActivity, CG_ANY_INPUT_EVENT_TYPE, CG_EVENT_FLAGS_CHANGED,
+            CG_EVENT_KEY_DOWN,
         };
 
         // Invalid readings are discarded safely.
@@ -408,6 +601,22 @@ mod tests {
         assert!(
             key_down.is_some() || flags.is_some(),
             "expected finite non-negative CoreGraphics elapsed time on macOS, got key_down={key_down:?}, flags={flags:?}"
+        );
+
+        assert_eq!(idle_duration_with_probe(|_| -0.1), None);
+        assert_eq!(idle_duration_with_probe(|_| f64::NAN), None);
+        assert_eq!(
+            idle_duration_with_probe(|ev| {
+                assert_eq!(ev, CG_ANY_INPUT_EVENT_TYPE);
+                300.5
+            }),
+            Some(Duration::from_secs_f64(300.5))
+        );
+
+        let any_input = valid_elapsed(probe_seconds_since(CG_ANY_INPUT_EVENT_TYPE));
+        assert!(
+            any_input.is_some(),
+            "expected finite non-negative CoreGraphics CG_ANY_INPUT_EVENT_TYPE elapsed time on macOS, got {any_input:?}"
         );
     }
 }

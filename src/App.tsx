@@ -85,6 +85,13 @@ export default function App() {
   }, [dispatch]);
 
   useEffect(() => {
+    const unlisten = listen('sleep', () => {
+      dispatch({ type: 'sleep', nowMs: performance.now() });
+    });
+    return () => { void unlisten.then((stop) => stop()); };
+  }, [dispatch]);
+
+  useEffect(() => {
     let cancelled = false;
     void (async () => {
       try {

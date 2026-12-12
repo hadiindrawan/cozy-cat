@@ -6,8 +6,8 @@
 
 **Status:** ready-for-agent
 
-- [ ] Cross-platform OS-wide idle detection uses zero-permission APIs on macOS and Windows and degrades silently if unavailable.
-- [ ] 5 minutes of OS-wide inactivity transitions an unpaused Pawpaw to `sleeping` with the `Zzz` bubble; paused Pawpaw does not auto-sleep.
-- [ ] Casual mouse movement outside Pawpaw does not wake a sleeping Pawpaw.
-- [ ] Typing or clicking/petting a sleeping Pawpaw plays `waking` before transitioning to `typing` or `idle`; dragging wakes immediately without waiting for `waking`.
-- [ ] Rust unit tests on the sampler seam, Behavior Engine unit tests, and frontend UI checks verify sleep entry, mouse-ignore while sleeping, wake transitions, and unavailable-probe fallback.
+- [x] Cross-platform OS-wide idle detection uses zero-permission APIs on macOS and Windows and degrades silently if unavailable.
+- [x] 5 minutes of OS-wide inactivity transitions an unpaused Pawpaw to `sleeping` with the `Zzz` bubble; paused Pawpaw does not auto-sleep.
+- [x] Casual mouse movement outside Pawpaw does not wake a sleeping Pawpaw.
+- [x] Typing or clicking/petting a sleeping Pawpaw plays `waking` before transitioning to `typing` or `idle`; dragging wakes immediately without waiting for `waking`.
+- [x] Rust unit tests on the sampler seam, Behavior Engine unit tests, and frontend UI checks verify sleep entry, mouse-ignore while sleeping, wake transitions, and unavailable-probe fallback.

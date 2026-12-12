@@ -252,6 +252,22 @@ function step(state: BehaviorState, ...events: BehaviorEvent[]): BehaviorState {
   assert.equal(wakeFeed.sleeping, false);
   assert.equal(wakeFeed.animation, 'happy');
   assert.equal(wakeFeed.bubble, 'snack');
+
+  // Duplicate sleep while sleeping is a no-op; typing: false keeps Pawpaw asleep
+  const stillSleeping = step(
+    sleeping,
+    { type: 'sleep', nowMs: 5100 },
+    { type: 'typing', nowMs: 5200, active: false },
+  );
+  assert.equal(stillSleeping.sleeping, true);
+  assert.equal(stillSleeping.animation, 'sleeping');
+  assert.equal(stillSleeping.bubble, 'zzz');
+
+  // After waking and returning to idle, a subsequent sleep event puts Pawpaw back to sleep
+  const resleep = reduceBehavior(wakeClick, { type: 'sleep', nowMs: 6000 });
+  assert.equal(resleep.sleeping, true);
+  assert.equal(resleep.animation, 'sleeping');
+  assert.equal(resleep.bubble, 'zzz');
 }
 
 // 6. Pause semantics
