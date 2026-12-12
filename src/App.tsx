@@ -8,7 +8,9 @@ import {
   reduceBehavior,
   type BehaviorEvent,
   type BehaviorState,
+  type WalkMode,
 } from './engine/behavior';
+import { createPetDetector } from './engine/petting';
 import { createShakeDetector } from './shake';
 import './style.css';
 
@@ -16,6 +18,14 @@ const appWindow = getCurrentWindow();
 const DRAG_DISTANCE = 5;
 // Native dragging gives the page no pointer events, so a drag ends when the window stops moving.
 const DRAG_SETTLE_MS = 300;
+const WALK_STEP_LOGICAL_PX = 2;
+const WALK_STEP_MS = 50;
+const AUTONOMOUS_WALK_LOGICAL_PX = 80;
+
+interface CursorCuriosityPayload {
+  direction: 1 | -1;
+  distanceLogicalPx: number;
+}
 
 export default function App() {
   const [state, setState] = useState<BehaviorState>(() => createBehaviorState());
@@ -24,6 +34,7 @@ export default function App() {
   const pointer = useRef<{ x: number; y: number; dragging: boolean } | null>(null);
   const walkVersion = useRef(0);
   const pausedEventSeen = useRef(false);
+  const petDetector = useRef(createPetDetector());
   const drag = useRef<{ detect: ReturnType<typeof createShakeDetector>; dizzy: boolean; end?: number } | null>(null);
 
   const dispatch = useCallback((event: BehaviorEvent) => {
@@ -121,6 +132,67 @@ export default function App() {
     return () => { void unlisten.then((stop) => stop()); };
   }, [dispatch]);
 
+  const executeWalk = useCallback(
+    async ({
+      mode,
+      distanceLogicalPx,
+      version,
+      isStopped,
+      chooseDirection,
+    }: {
+      mode: WalkMode;
+      distanceLogicalPx: number;
+      version: number;
+      isStopped: () => boolean;
+      chooseDirection: (posX: number, min: number, max: number, scaleFactor: number) => number;
+    }) => {
+      try {
+        const monitor = await currentMonitor();
+        const position = await appWindow.outerPosition();
+        const size = await appWindow.outerSize();
+        if (
+          isStopped() ||
+          version !== walkVersion.current ||
+          !canStartAutonomous(stateRef.current, performance.now()) ||
+          !monitor
+        ) {
+          return;
+        }
+        const min = monitor.position.x;
+        const max = min + monitor.size.width - size.width;
+        const dir = chooseDirection(position.x, min, max, monitor.scaleFactor);
+        setDirection(dir);
+        const started = dispatch({
+          type: 'startWalk',
+          nowMs: performance.now(),
+          mode,
+        });
+        if (started.walking !== mode) return;
+        let x = position.x;
+        let remaining = distanceLogicalPx;
+        while (
+          remaining > 0 &&
+          !isStopped() &&
+          version === walkVersion.current &&
+          stateRef.current.walking === mode
+        ) {
+          const stepLogical = Math.min(WALK_STEP_LOGICAL_PX, remaining);
+          remaining -= stepLogical;
+          x = Math.max(min, Math.min(max, x + dir * stepLogical * monitor.scaleFactor));
+          await appWindow.setPosition(new PhysicalPosition(Math.round(x), position.y));
+          await new Promise((resolve) => window.setTimeout(resolve, WALK_STEP_MS));
+        }
+      } catch (error) {
+        console.error('Pawpaw could not walk:', error);
+      } finally {
+        if (stateRef.current.walking === mode) {
+          dispatch({ type: 'endWalk', nowMs: performance.now() });
+        }
+      }
+    },
+    [dispatch],
+  );
+
   useEffect(() => {
     let stopped = false;
     let timer: number;
@@ -141,63 +213,66 @@ export default function App() {
         return;
       }
       const version = walkVersion.current;
-      try {
-        const monitor = await currentMonitor();
-        const position = await appWindow.outerPosition();
-        const size = await appWindow.outerSize();
-        if (
-          stopped ||
-          version !== walkVersion.current ||
-          !canStartAutonomous(stateRef.current, performance.now())
-        ) {
-          return idle();
-        }
-        if (!monitor) return idle();
-        const min = monitor.position.x;
-        const max = min + monitor.size.width - size.width;
-        if (
-          position.x + walkDirection * 80 * monitor.scaleFactor < min ||
-          position.x + walkDirection * 80 * monitor.scaleFactor > max
-        ) {
-          walkDirection *= -1;
-        }
-        setDirection(walkDirection);
-        const started = dispatch({
-          type: 'startWalk',
-          nowMs: performance.now(),
-          mode: 'autonomous',
-        });
-        if (started.walking !== 'autonomous') return idle();
-        let x = position.x;
-        for (
-          let i = 0;
-          i < 40 &&
-          !stopped &&
-          version === walkVersion.current &&
-          stateRef.current.walking === 'autonomous';
-          i++
-        ) {
-          x = Math.max(min, Math.min(max, x + walkDirection * 2 * monitor.scaleFactor));
-          await appWindow.setPosition(new PhysicalPosition(Math.round(x), position.y));
-          await new Promise((resolve) => window.setTimeout(resolve, 50));
-        }
-      } catch (error) {
-        console.error('Pawpaw could not walk:', error);
-      }
-      if (stateRef.current.walking === 'autonomous') {
-        dispatch({ type: 'endWalk', nowMs: performance.now() });
-      }
+      await executeWalk({
+        mode: 'autonomous',
+        distanceLogicalPx: AUTONOMOUS_WALK_LOGICAL_PX,
+        version,
+        isStopped: () => stopped,
+        chooseDirection: (posX, min, max, scaleFactor) => {
+          if (
+            posX + walkDirection * AUTONOMOUS_WALK_LOGICAL_PX * scaleFactor < min ||
+            posX + walkDirection * AUTONOMOUS_WALK_LOGICAL_PX * scaleFactor > max
+          ) {
+            walkDirection *= -1;
+          }
+          return walkDirection;
+        },
+      });
       if (!stopped && canStartAutonomous(stateRef.current, performance.now())) idle();
       else if (!stopped) timer = window.setTimeout(idle, 1000);
     };
     idle();
     return () => { stopped = true; window.clearTimeout(timer); };
-  }, [dispatch]);
+  }, [executeWalk]);
+
+  useEffect(() => {
+    let stopped = false;
+    let curiosityInFlight = false;
+    const unlisten = listen<CursorCuriosityPayload>('cursor-curiosity', ({ payload }) => {
+      if (stopped || curiosityInFlight) return;
+      if (
+        !payload ||
+        (payload.direction !== 1 && payload.direction !== -1) ||
+        typeof payload.distanceLogicalPx !== 'number' ||
+        !Number.isFinite(payload.distanceLogicalPx) ||
+        payload.distanceLogicalPx <= 0
+      ) {
+        return;
+      }
+      if (!canStartAutonomous(stateRef.current, performance.now())) return;
+      curiosityInFlight = true;
+      const version = walkVersion.current;
+      void executeWalk({
+        mode: 'curiosity',
+        distanceLogicalPx: payload.distanceLogicalPx,
+        version,
+        isStopped: () => stopped,
+        chooseDirection: () => payload.direction,
+      }).finally(() => {
+        curiosityInFlight = false;
+      });
+    });
+    return () => {
+      stopped = true;
+      void unlisten.then((stop) => stop());
+    };
+  }, [executeWalk]);
 
   useEffect(() => () => window.clearTimeout(drag.current?.end), []);
 
   function onPointerDown(event: React.PointerEvent) {
     if (event.button !== 0) return;
+    petDetector.current.reset();
     event.currentTarget.setPointerCapture(event.pointerId);
     const nowMs = performance.now();
     pointer.current = { x: event.screenX, y: event.screenY, dragging: false };
@@ -212,11 +287,32 @@ export default function App() {
 
   function onPointerMove(event: React.PointerEvent) {
     const start = pointer.current;
-    if (!start || start.dragging || Math.hypot(event.screenX - start.x, event.screenY - start.y) < DRAG_DISTANCE) return;
+    if (!start) {
+      if (event.buttons === 0 && !drag.current) {
+        const rect = event.currentTarget.getBoundingClientRect();
+        const nowMs = performance.now();
+        if (
+          petDetector.current.onMove(
+            event.clientX - rect.left,
+            event.clientY - rect.top,
+            event.buttons,
+            nowMs,
+          )
+        ) {
+          dispatch({ type: 'pet', nowMs });
+        }
+      }
+      return;
+    }
+    if (start.dragging || Math.hypot(event.screenX - start.x, event.screenY - start.y) < DRAG_DISTANCE) return;
     start.dragging = true;
     dispatch({ type: 'startDrag', nowMs: performance.now() });
     drag.current = { detect: createShakeDetector(window.devicePixelRatio || 1), dizzy: false, end: window.setTimeout(endDrag, 1000) };
     void appWindow.startDragging().catch((error) => console.error('Pawpaw could not move:', error));
+  }
+
+  function onPointerLeave() {
+    petDetector.current.reset();
   }
 
   function onPointerUp() {
@@ -242,7 +338,7 @@ export default function App() {
     <main className="companion">
       <div className={`sprite ${state.animation}`} style={{ '--direction': direction } as React.CSSProperties}
         role="button" tabIndex={0} aria-label="Pawpaw, click to interact or drag to move"
-        onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={cancelPointer} onLostPointerCapture={() => { if (pointer.current) cancelPointer(); }}
+        onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerLeave={onPointerLeave} onPointerUp={onPointerUp} onPointerCancel={cancelPointer} onLostPointerCapture={() => { if (pointer.current) cancelPointer(); }}
         onKeyDown={(event) => {
           if (event.key === 'Enter' || event.key === ' ') {
             event.preventDefault();

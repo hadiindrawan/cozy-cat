@@ -12,6 +12,11 @@ import {
   type BehaviorState,
   type Bubble,
 } from '../../src/engine/behavior.ts';
+import {
+  createPetDetector,
+  DEFAULT_PET_COOLDOWN_MS,
+  DEFAULT_PET_WINDOW_MS,
+} from '../../src/engine/petting.ts';
 
 function step(state: BehaviorState, ...events: BehaviorEvent[]): BehaviorState {
   return events.reduce((acc, event) => reduceBehavior(acc, event), state);
@@ -383,6 +388,65 @@ function step(state: BehaviorState, ...events: BehaviorEvent[]): BehaviorState {
   const clickState = reduceBehavior(createBehaviorState(), { type: 'click', nowMs: 100 });
   assert.equal(canStartAutonomous(clickState, 100), false);
   assert.equal(canStartAutonomous(clickState, 100 + DEFAULT_DURATIONS.clickMs), true);
+}
+
+// 9. Hover-rub pet detector (upper half, buttons === 0, reversals >= 8px, cooldown, reset)
+{
+  const pet = createPetDetector();
+
+  // Lower half (localY > 48) is ignored
+  assert.equal(pet.onMove(20, 60, 0, 0), false);
+  assert.equal(pet.onMove(40, 60, 0, 50), false);
+  assert.equal(pet.onMove(20, 60, 0, 100), false);
+  assert.equal(pet.onMove(40, 60, 0, 150), false);
+
+  // Mouse button pressed (buttons !== 0) is ignored
+  assert.equal(pet.onMove(20, 24, 1, 200), false);
+  assert.equal(pet.onMove(40, 24, 1, 250), false);
+  assert.equal(pet.onMove(20, 24, 1, 300), false);
+  assert.equal(pet.onMove(40, 24, 1, 350), false);
+
+  // Small jitter (< 8px) in upper half does not trigger
+  assert.equal(pet.onMove(30, 24, 0, 400), false);
+  assert.equal(pet.onMove(35, 24, 0, 440), false);
+  assert.equal(pet.onMove(30, 24, 0, 480), false);
+  assert.equal(pet.onMove(35, 24, 0, 520), false);
+
+  // Upper half with 2 reversals >= 8px triggers
+  pet.reset();
+  assert.equal(pet.onMove(20, 24, 0, 1000), false);
+  assert.equal(pet.onMove(36, 24, 0, 1050), false);
+  assert.equal(pet.onMove(24, 24, 0, 1100), false); // reversal 1
+  assert.equal(pet.onMove(38, 24, 0, 1150), true);  // reversal 2 -> trigger!
+
+  // Cooldown prevents immediate re-trigger
+  assert.equal(pet.onMove(20, 24, 0, 1200), false);
+  assert.equal(pet.onMove(40, 24, 0, 1250), false);
+  assert.equal(pet.onMove(20, 24, 0, 1300), false);
+  assert.equal(pet.onMove(40, 24, 0, 1350), false);
+
+  // Re-triggers once cooldown expires
+  const afterCooldown = 1150 + DEFAULT_PET_COOLDOWN_MS;
+  assert.equal(pet.onMove(20, 24, 0, afterCooldown), false);
+  assert.equal(pet.onMove(36, 24, 0, afterCooldown + 50), false);
+  assert.equal(pet.onMove(22, 24, 0, afterCooldown + 100), false);
+  assert.equal(pet.onMove(38, 24, 0, afterCooldown + 150), true);
+
+  // Reset clears partial reversal state
+  const afterReset = afterCooldown + 150 + DEFAULT_PET_COOLDOWN_MS;
+  assert.equal(pet.onMove(20, 24, 0, afterReset), false);
+  assert.equal(pet.onMove(36, 24, 0, afterReset + 50), false);
+  assert.equal(pet.onMove(22, 24, 0, afterReset + 100), false); // 1 reversal stored
+  pet.reset();
+  assert.equal(pet.onMove(38, 24, 0, afterReset + 150), false); // fresh start, not a trigger
+  assert.equal(pet.onMove(22, 24, 0, afterReset + 200), false); // dir +1 established only after next stroke
+
+  // Reversals spaced past rolling window expire
+  const petWindow = createPetDetector();
+  assert.equal(petWindow.onMove(20, 24, 0, 0), false);
+  assert.equal(petWindow.onMove(36, 24, 0, 50), false);
+  assert.equal(petWindow.onMove(22, 24, 0, 100), false); // reversal 1 at 100ms
+  assert.equal(petWindow.onMove(38, 24, 0, 100 + DEFAULT_PET_WINDOW_MS + 10), false); // reversal 1 expired
 }
 
 console.log('behavior-engine-check: PASS');

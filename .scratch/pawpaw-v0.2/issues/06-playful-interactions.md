@@ -6,8 +6,8 @@
 
 **Status:** ready-for-agent
 
-- [ ] Moving the cursor gently back and forth over Pawpaw's upper half without clicking triggers `petting` + heart bubble without interfering with single clicks or drags.
-- [ ] Clicking Feed Snack in the tray/menu bar plays `happy` + snack/heart bubble (respecting priority so it never interrupts an active drag/dizzy).
-- [ ] 4 or more rapid clicks within 2 seconds triggers a brief `grumpy` reaction before returning to the resting state.
-- [ ] Global cursor curiosity uses zero-permission cursor coordinates, respects a 30–60 second cooldown, activates within ~300 logical pixels when idle and unpaused, and stops ~60 logical pixels away from the cursor so it never blocks user clicks.
-- [ ] Behavior Engine tests, Rust cursor-proximity tests, and DPR 1/2 browser UI checks verify all four interactions and their priority rules.
+- [x] Moving the cursor gently back and forth over Pawpaw's upper half without clicking triggers `petting` + heart bubble without interfering with single clicks or drags.
+- [x] Clicking Feed Snack in the tray/menu bar plays `happy` + snack/heart bubble (respecting priority so it never interrupts an active drag/dizzy).
+- [x] 4 or more rapid clicks within 2 seconds triggers a brief `grumpy` reaction before returning to the resting state.
+- [x] Global cursor curiosity uses zero-permission cursor coordinates, respects a 30–60 second cooldown, activates within ~300 logical pixels when idle and unpaused, and stops ~60 logical pixels away from the cursor so it never blocks user clicks.
+- [x] Behavior Engine tests, Rust cursor-proximity tests, and DPR 1/2 browser UI checks verify all four interactions and their priority rules.

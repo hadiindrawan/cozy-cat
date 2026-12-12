@@ -1,11 +1,18 @@
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 #[cfg(any(windows, target_os = "macos"))]
-use tauri::Emitter;
+use tauri::{Emitter, Manager};
 
 // Plan 6.2: typing means keyboard activity within the last 3 seconds.
 const TYPING_WINDOW: Duration = Duration::from_secs(3);
 const IDLE_SLEEP_THRESHOLD: Duration = Duration::from_secs(300);
 const POLL: Duration = Duration::from_millis(150);
+
+const CURIOSITY_ACTIVATION_RADIUS_PX: f64 = 300.0;
+const CURIOSITY_POLITE_STOP_PX: f64 = 60.0;
+const CURIOSITY_MIN_COOLDOWN: Duration = Duration::from_secs(30);
+const CURIOSITY_MAX_COOLDOWN: Duration = Duration::from_secs(60);
+const CURIOSITY_PAUSE_TOLERANCE_PX: f64 = 8.0;
+const CURIOSITY_MIN_WALK_PX: f64 = 16.0;
 
 /// Tracks whether keyboard activity occurred within `TYPING_WINDOW` and emits
 /// state transitions (`true` -> typing, `false` -> idle) without duplicate events.
@@ -127,6 +134,118 @@ impl<S: FnMut(Instant) -> ActivitySample> ActivityMonitor<S> {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+struct CursorCuriosityEvent {
+    direction: i8,
+    distance_logical_px: f64,
+}
+
+/// Evaluates global cursor proximity in logical screen pixels and triggers
+/// restrained curiosity walks toward paused cursors while always stopping politely short.
+struct CursorCuriosityState {
+    prev_cursor: Option<(f64, f64)>,
+    cooldown_until: Option<Instant>,
+    rng_state: u64,
+}
+
+impl CursorCuriosityState {
+    fn new() -> Self {
+        let seed = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map(|d| d.as_nanos() as u64)
+            .unwrap_or(0x9e37_79b9_7f4a_7c15);
+        Self::with_seed(seed)
+    }
+
+    fn with_seed(seed: u64) -> Self {
+        Self {
+            prev_cursor: None,
+            cooldown_until: None,
+            rng_state: if seed == 0 {
+                0x9e37_79b9_7f4a_7c15
+            } else {
+                seed
+            },
+        }
+    }
+
+    fn next_cooldown(&mut self) -> Duration {
+        // xorshift64 gives deterministic-per-seed jitter in [30s, 60s] with zero extra crates.
+        let mut x = self.rng_state;
+        x ^= x << 13;
+        x ^= x >> 7;
+        x ^= x << 17;
+        self.rng_state = x;
+        let span_ms = (CURIOSITY_MAX_COOLDOWN - CURIOSITY_MIN_COOLDOWN).as_millis() as u64;
+        let offset_ms = x % (span_ms + 1);
+        CURIOSITY_MIN_COOLDOWN + Duration::from_millis(offset_ms)
+    }
+
+    fn step(
+        &mut self,
+        cursor_logical: Option<(f64, f64)>,
+        window_center_logical: Option<(f64, f64)>,
+        now: Instant,
+    ) -> Option<CursorCuriosityEvent> {
+        let (Some((cx, cy)), Some((wx, wy))) = (cursor_logical, window_center_logical) else {
+            self.prev_cursor = None;
+            return None;
+        };
+        if !cx.is_finite() || !cy.is_finite() || !wx.is_finite() || !wy.is_finite() {
+            self.prev_cursor = None;
+            return None;
+        }
+
+        let prev = self.prev_cursor;
+        self.prev_cursor = Some((cx, cy));
+        let Some((px, py)) = prev else {
+            return None;
+        };
+
+        if (cx - px).hypot(cy - py) > CURIOSITY_PAUSE_TOLERANCE_PX {
+            return None;
+        }
+
+        if self.cooldown_until.is_some_and(|until| now < until) {
+            return None;
+        }
+
+        let dx = cx - wx;
+        let dy = cy - wy;
+        let dist = dx.hypot(dy);
+        if dist > CURIOSITY_ACTIVATION_RADIUS_PX
+            || dx.abs() <= CURIOSITY_POLITE_STOP_PX + CURIOSITY_PAUSE_TOLERANCE_PX
+        {
+            return None;
+        }
+
+        let max_walk = dx.abs() - CURIOSITY_POLITE_STOP_PX;
+        let walk_distance = (max_walk * 0.6).max(CURIOSITY_MIN_WALK_PX).min(max_walk);
+        let direction = if dx >= 0.0 { 1 } else { -1 };
+        let cooldown = self.next_cooldown();
+        self.cooldown_until = Some(now + cooldown);
+
+        Some(CursorCuriosityEvent {
+            direction,
+            distance_logical_px: walk_distance,
+        })
+    }
+}
+
+#[cfg(windows)]
+fn cursor_position_physical() -> Option<(f64, f64)> {
+    use windows_sys::Win32::Foundation::POINT;
+    use windows_sys::Win32::UI::WindowsAndMessaging::GetCursorPos;
+    let mut cursor = POINT { x: 0, y: 0 };
+    unsafe {
+        if GetCursorPos(&mut cursor) == 0 {
+            return None;
+        }
+    }
+    Some((f64::from(cursor.x), f64::from(cursor.y)))
+}
+
 #[cfg(windows)]
 fn last_input_time() -> Option<u32> {
     use windows_sys::Win32::UI::Input::KeyboardAndMouse::{GetLastInputInfo, LASTINPUTINFO};
@@ -218,9 +337,41 @@ mod macos_activity {
     const MAX_VALID_ELAPSED_SECS: f64 = 1e9;
     const CLOCK_SKEW_SECS: f64 = 0.015;
 
+    #[repr(C)]
+    #[derive(Clone, Copy)]
+    struct CGPoint {
+        x: f64,
+        y: f64,
+    }
+
     #[link(name = "CoreGraphics", kind = "framework")]
     extern "C" {
         fn CGEventSourceSecondsSinceLastEventType(state_id: i32, event_type: u32) -> f64;
+        fn CGEventCreate(source: *const std::ffi::c_void) -> *mut std::ffi::c_void;
+        fn CGEventGetLocation(event: *const std::ffi::c_void) -> CGPoint;
+    }
+
+    #[link(name = "CoreFoundation", kind = "framework")]
+    extern "C" {
+        fn CFRelease(cf: *const std::ffi::c_void);
+    }
+
+    /// Reads the global cursor coordinates in logical macOS screen points using
+    /// zero-permission Quartz `CGEventCreate(NULL)` + `CGEventGetLocation`.
+    pub(super) fn cursor_position() -> Option<(f64, f64)> {
+        unsafe {
+            let event = CGEventCreate(std::ptr::null());
+            if event.is_null() {
+                return None;
+            }
+            let loc = CGEventGetLocation(event);
+            CFRelease(event);
+            if loc.x.is_finite() && loc.y.is_finite() {
+                Some((loc.x, loc.y))
+            } else {
+                None
+            }
+        }
     }
 
     pub(super) fn probe_seconds_since(event_type: u32) -> f64 {
@@ -328,14 +479,52 @@ pub(crate) fn spawn_activity_monitor(app: tauri::AppHandle) {
             })
         };
 
+        let mut curiosity = CursorCuriosityState::new();
+
         loop {
             std::thread::sleep(POLL);
-            let events = monitor.poll_at(Instant::now());
+            let now = Instant::now();
+            let events = monitor.poll_at(now);
             if let Some(typing) = events.typing {
                 let _ = app.emit("typing", typing);
             }
             if events.sleep {
                 let _ = app.emit("sleep", ());
+            }
+
+            let (cursor_logical, window_center_logical) =
+                if let Some(window) = app.get_webview_window("main") {
+                    if window.is_visible().unwrap_or(false) {
+                        match (
+                            window.outer_position(),
+                            window.outer_size(),
+                            window.scale_factor(),
+                        ) {
+                            (Ok(pos), Ok(size), Ok(scale))
+                                if scale.is_finite() && scale > 0.0 =>
+                            {
+                                let center = Some((
+                                    (f64::from(pos.x) + f64::from(size.width) * 0.5) / scale,
+                                    (f64::from(pos.y) + f64::from(size.height) * 0.5) / scale,
+                                ));
+                                #[cfg(target_os = "macos")]
+                                let cursor = macos_activity::cursor_position();
+                                #[cfg(windows)]
+                                let cursor = cursor_position_physical()
+                                    .map(|(cx, cy)| (cx / scale, cy / scale));
+                                (cursor, center)
+                            }
+                            _ => (None, None),
+                        }
+                    } else {
+                        (None, None)
+                    }
+                } else {
+                    (None, None)
+                };
+
+            if let Some(event) = curiosity.step(cursor_logical, window_center_logical, now) {
+                let _ = app.emit("cursor-curiosity", event);
             }
         }
     });
@@ -618,5 +807,103 @@ mod tests {
             any_input.is_some(),
             "expected finite non-negative CoreGraphics CG_ANY_INPUT_EVENT_TYPE elapsed time on macOS, got {any_input:?}"
         );
+
+        let cursor = macos_activity::cursor_position();
+        assert!(
+            matches!(cursor, Some((x, y)) if x.is_finite() && y.is_finite()),
+            "expected finite global cursor coordinates on macOS, got {cursor:?}"
+        );
+    }
+
+    #[test]
+    fn curiosity_ignores_outside_radius_and_within_polite_stop() {
+        let t0 = Instant::now();
+        let center = Some((500.0, 400.0));
+        let mut state = CursorCuriosityState::with_seed(42);
+
+        // Outside 300 logical px radius -> None.
+        assert_eq!(state.step(Some((850.0, 400.0)), center, t0), None);
+        assert_eq!(state.step(Some((850.0, 400.0)), center, t0 + POLL), None);
+
+        // Within 60 logical px polite stop (and <= 68px horizontal delta) -> None.
+        assert_eq!(state.step(Some((540.0, 400.0)), center, t0 + POLL * 2), None);
+        assert_eq!(state.step(Some((540.0, 400.0)), center, t0 + POLL * 3), None);
+        assert_eq!(state.step(Some((568.0, 400.0)), center, t0 + POLL * 4), None);
+        assert_eq!(state.step(Some((568.0, 400.0)), center, t0 + POLL * 5), None);
+    }
+
+    #[test]
+    fn curiosity_ignores_moving_cursor_and_triggers_when_paused() {
+        let t0 = Instant::now();
+        let center = Some((500.0, 400.0));
+        let mut state = CursorCuriosityState::with_seed(123);
+
+        // Moving > 8 logical px between polls does not trigger.
+        assert_eq!(state.step(Some((680.0, 400.0)), center, t0), None);
+        assert_eq!(state.step(Some((700.0, 400.0)), center, t0 + POLL), None);
+
+        // Pausing (<= 8 logical px movement) at +200 logical px right triggers direction +1.
+        let ev_right = state
+            .step(Some((702.0, 400.0)), center, t0 + POLL * 2)
+            .expect("expected curiosity trigger when paused within radius");
+        assert_eq!(ev_right.direction, 1);
+        assert!(ev_right.distance_logical_px > 0.0);
+        let remaining_right = (702.0 - 500.0) - ev_right.distance_logical_px;
+        assert!(
+            remaining_right >= CURIOSITY_POLITE_STOP_PX,
+            "must stop >= 60 logical px short, got {remaining_right}"
+        );
+
+        // Near-boundary paused cursor at -70 logical px left also stays >= 60px short without panicking.
+        let mut left_state = CursorCuriosityState::with_seed(7);
+        assert_eq!(left_state.step(Some((430.0, 400.0)), center, t0), None);
+        let ev_left = left_state
+            .step(Some((430.0, 400.0)), center, t0 + POLL)
+            .expect("expected curiosity trigger on left side");
+        assert_eq!(ev_left.direction, -1);
+        assert!(ev_left.distance_logical_px > 0.0);
+        let remaining_left = (500.0 - 430.0) - ev_left.distance_logical_px;
+        assert!(
+            remaining_left >= CURIOSITY_POLITE_STOP_PX - 1e-9,
+            "left walk must stop >= 60 logical px short, got {remaining_left}"
+        );
+    }
+
+    #[test]
+    fn curiosity_enforces_cooldown_and_degrades_silently() {
+        let t0 = Instant::now();
+        let center = Some((500.0, 400.0));
+        let mut state = CursorCuriosityState::with_seed(99);
+
+        // Unavailable inputs degrade silently.
+        assert_eq!(state.step(None, center, t0), None);
+        assert_eq!(state.step(Some((700.0, 400.0)), None, t0 + POLL), None);
+        assert_eq!(state.step(Some((f64::NAN, 400.0)), center, t0 + POLL * 2), None);
+
+        // First trigger after cursor settles.
+        assert_eq!(state.step(Some((700.0, 400.0)), center, t0 + POLL * 3), None);
+        assert!(state.step(Some((700.0, 400.0)), center, t0 + POLL * 4).is_some());
+
+        // Suppressed throughout minimum 30s cooldown.
+        assert_eq!(
+            state.step(Some((700.0, 400.0)), center, t0 + Duration::from_secs(29)),
+            None
+        );
+
+        // Once full 60s max cooldown has elapsed, curiosity triggers again.
+        assert!(state
+            .step(Some((700.0, 400.0)), center, t0 + Duration::from_secs(61))
+            .is_some());
+    }
+
+    #[test]
+    fn curiosity_event_serializes_camel_case() {
+        let json = serde_json::to_value(CursorCuriosityEvent {
+            direction: -1,
+            distance_logical_px: 42.5,
+        })
+        .unwrap();
+        assert_eq!(json["direction"], -1);
+        assert_eq!(json["distanceLogicalPx"], 42.5);
     }
 }
