@@ -299,6 +299,7 @@ try {
   assert.equal(spriteStyle.imageRendering, 'pixelated', 'sprite uses nearest-neighbor pixelated scaling');
   assert.equal(spriteStyle.width, 96, 'sprite logical width is 96px');
   assert.equal(spriteStyle.height, 96, 'sprite logical height is 96px');
+  assert.equal(await cdp.eval("document.querySelector('.quit')"), null, 'corner hover .quit button is removed');
 
   // 2. Click reaction (< 5px movement) and return to idle
   await cdp.click(48, 48);
@@ -413,6 +414,29 @@ try {
   assert.ok(leftEdgeInfo.xs.length >= 2, 'walked steps near left edge');
   assert.ok(leftEdgeInfo.xs[0] > 40, `walked right from left edge (got ${leftEdgeInfo.xs[0]})`);
   assert.ok(leftEdgeInfo.xs.every((x) => x >= 0 && x <= 2832), 'all left-edge walk steps stay within [0, 2832]');
+
+  // 8. Tray events: "paused" stops active walk immediately; "feed" triggers happy + snack bubble
+  await cdp.eval("window.__PAWPAP_EMIT__('paused', true);");
+  await cdp.waitFor("!document.querySelector('.sprite').classList.contains('walk')", 1000);
+  const countAfterPause = await cdp.eval("window.__PAWPAP_MOCK__.calls.filter((c) => c.cmd.endsWith('set_position')).length");
+  await sleep(150);
+  assert.equal(
+    await cdp.eval("window.__PAWPAP_MOCK__.calls.filter((c) => c.cmd.endsWith('set_position')).length"),
+    countAfterPause,
+    'emitting paused=true stops autonomous walking immediately',
+  );
+
+  await cdp.eval("window.__PAWPAP_EMIT__('feed');");
+  await cdp.waitFor("document.querySelector('.sprite').classList.contains('happy')", 1000);
+  assert.ok(
+    await cdp.eval("Boolean(document.querySelector('.bubble.bubble-snack'))"),
+    'emitting feed shows .bubble-snack',
+  );
+  await cdp.waitFor("!document.querySelector('.sprite').classList.contains('happy')", 3000);
+  assert.match(await cdp.eval("document.querySelector('.sprite').className"), /\bidle\b/);
+  assert.equal(await cdp.eval("document.querySelector('.bubble')"), null, 'snack bubble clears after happy expires');
+
+  await cdp.eval("window.__PAWPAP_EMIT__('paused', false);");
 
   assert.deepEqual(errors, [], `unexpected browser console/page errors: ${JSON.stringify(errors)}`);
   console.log('retina-ui-check: PASS');

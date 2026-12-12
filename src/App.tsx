@@ -82,6 +82,20 @@ export default function App() {
   }, [dispatch]);
 
   useEffect(() => {
+    const unlisten = listen<boolean>('paused', ({ payload }) => {
+      dispatch({ type: 'setPaused', paused: payload, nowMs: performance.now() });
+    });
+    return () => { void unlisten.then((stop) => stop()); };
+  }, [dispatch]);
+
+  useEffect(() => {
+    const unlisten = listen('feed', () => {
+      dispatch({ type: 'feed', nowMs: performance.now() });
+    });
+    return () => { void unlisten.then((stop) => stop()); };
+  }, [dispatch]);
+
+  useEffect(() => {
     let stopped = false;
     let timer: number;
     let walkDirection = 1;
@@ -200,7 +214,6 @@ export default function App() {
 
   return (
     <main className="companion">
-      <button className="quit" type="button" onClick={() => void appWindow.close()} aria-label="Quit Pawpaw" title="Quit Pawpaw">×</button>
       <div className={`sprite ${state.animation}`} style={{ '--direction': direction } as React.CSSProperties}
         role="button" tabIndex={0} aria-label="Pawpaw, click to interact or drag to move"
         onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={cancelPointer} onLostPointerCapture={() => { if (pointer.current) cancelPointer(); }}
