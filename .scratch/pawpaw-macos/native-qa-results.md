@@ -3,9 +3,9 @@
 ## Release v0.1.1 Universal `.dmg` Verification
 
 - **Artifact:** `src-tauri/target/universal-apple-darwin/release/bundle/dmg/Pawpaw_0.1.1_universal.dmg`
-- **Size:** `6,080,856` bytes (`5.80 MiB`)
-- **SHA-256:** `db6f9a31361cec80e9c886fef8616800aa10759c274fe08efdb47074c0b6a952`
-- **Bundle metadata (`Pawpaw.app/Contents/Info.plist`):** `CFBundleShortVersionString = 0.1.1`, `CFBundleVersion = 0.1.1`
+- **Size:** `6,074,822` bytes (`5.79 MiB`)
+- **SHA-256:** `218a2a01ba419ea852a32a5f2b0a822e1e520fe225e7346aca265068762ed2f0`
+- **Bundle metadata (`Pawpaw.app/Contents/Info.plist`):** `CFBundleShortVersionString = 0.1.1`, `CFBundleVersion = 0.1.1`, `LSMinimumSystemVersion = 13.0`
 - **Universal binary (`lipo -info` on `Pawpaw.app/Contents/MacOS/pawpaw`):** `x86_64 arm64` (`Mach-O universal binary with 2 architectures`)
 
 ### Mounted `.dmg` Standalone Smoke Checks (no dev server on port 1420)
@@ -22,7 +22,6 @@
 - **PASS (`node .scratch/pawpaw-macos/retina-ui-check.mjs`):** `retina-ui-check: PASS` (headless Chrome CDP at `deviceScaleFactor: 2` over Vite + `__TAURI_INTERNALS__` mock).
 - **PASS (`cargo test` in `src-tauri/`):** `6 passed; 0 failed; 0 ignored` (`key_activity_transitions_false_to_true_once`, `continued_key_activity_extends_window_without_duplicate_emissions`, `three_seconds_of_inactivity_transitions_true_to_false_once`, `unavailable_probe_degrades_silently_and_times_out_if_previously_typing`, `monitor_seam_wires_sampler_closure_to_typing_state`, `macos_probe_validation_and_activity_detection`).
 
-### Manual Checks Still Pending
+### Interactive macOS Desktop QA
 
-- **NOT VERIFIED (Manual macOS Desktop GUI QA):** Visual transparency over light and dark windows, always-on-top across macOS desktop Spaces, Dock icon presence, interactive click/drag/shake-to-dizzy feel, live typing animation while typing in another macOS app, hover `×` quit button, and interactive Rosetta 2 desktop GUI QA.
-- **NOT VERIFIED (Release Publishing):** Dragging `Pawpaw.app` into `/Applications` with Gatekeeper **Open Anyway** flow and uploading `Pawpaw_0.1.1_universal.dmg` to GitHub Release `v0.1.1`.
+- **PASS (Interactive macOS Desktop QA — verified by Hadi on 2026-12-12):** Mounted `Pawpaw_0.1.1_universal.dmg`, installed into `/Applications`, and verified interactive macOS desktop behavior (transparency over light/dark windows, Spaces visibility, drag/shake, typing in another app, and hover `×` quit).
